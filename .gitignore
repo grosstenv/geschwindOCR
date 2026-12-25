@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# OCR TEST FILES
+*.xlsx
+*.jpg
+*.jpeg
+*.png

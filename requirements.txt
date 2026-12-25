@@ -1,0 +1,6 @@
+onnxruntime==1.32.0
+opencv-python==5.1.0.95
+openpyxl==3.1.5
+pandas==3.1.2
+pip==26.3.1
+rapidocr==3.10.1
