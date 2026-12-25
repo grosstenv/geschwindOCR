@@ -2,15 +2,15 @@ import os
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
-
 import cv2
 import numpy as np
 import pandas as pd
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from rapidocr import RapidOCR
 
 CEVIRILER = {
     "TR": {
-        "title": "Geschwind OCR - Hızlı Belge & Excel Tablo Dönüştürücü",
+        "title": "Geschwind OCR v2.0 - Akıllı Belge & Excel Tablo Dönüştürücü",
         "loading": "OCR Motoru hazırlanıyor, lütfen bekleyin...",
         "ready": "Sistem Hazır (ONNX Motoru Aktif)",
         "settings": "Belge Türü ve Performans Ayarları",
@@ -28,27 +28,31 @@ CEVIRILER = {
             "Dengeli (Önerilen)",
             "Maksimum Kalite (Yavaş)",
         ],
+        "deskew_chk": "Otomatik Eğim Düzelt (Yamuk Fotoğraflar)",
         "btn_files": "Görsel(ler) Seç",
         "btn_folder": "Klasör Seç (Toplu)",
-        "btn_clear": "Listeyi Temizle",
+        "btn_clear": "Temizle",
         "btn_about": "Hakkında & Lisanslar",
-        "btn_start": "OCR Başlat ve Excel'e Aktar",
-        "list_title": "İşlenecek Dosyalar",
-        "log_title": "Canlı Çıktı ve İşlem Günlüğü",
+        "btn_start": "1. OCR Başlat (Önizle)",
+        "btn_export": "2. Excel'e Kaydet (.xlsx)",
+        "list_title": "Seçili Dosyalar",
+        "preview_title": "Canlı Tablo Önizleme (Düzenlemek için hücreye çift tıklayın)",
+        "log_title": "İşlem Günlüğü",
         "save_title": "Excel Tablosunu Nereye Kaydedelim?",
         "warn_no_file": "Lütfen önce en az bir görsel seçin.",
-        "done_title": "Tamamlandı",
-        "done_msg": "OCR işlemi bitti ve Excel tablosu oluşturuldu!",
+        "warn_no_data": "Kaydedilecek veri bulunamadı. Önce OCR işlemini başlatın.",
+        "done_title": "Kaydedildi",
+        "done_msg": "Excel tablosu kurumsal formatta başarıyla kaydedildi!",
         "no_text_msg": "Hiçbir görselden metin çıkarılamadı.",
         "about_title": "Hakkında ve Açık Kaynak Lisansları",
         "about_desc": (
-            "Geschwind OCR\nBelgeleri, faturaları ve görselleri saniyeler"
+            "Geschwind OCR v2.0\nBelgeleri, faturaları ve görselleri saniyeler"
             " içinde düzenlenebilir Excel tablolarına (.xlsx) dönüştüren hafif"
             " ve hızlı OCR aracı."
         ),
     },
     "EN": {
-        "title": "Geschwind OCR - Fast Document & Excel Table Converter",
+        "title": "Geschwind OCR v2.0 - Smart Document & Excel Table Converter",
         "loading": "Initializing OCR Engine, please wait...",
         "ready": "System Ready (ONNX Engine Active)",
         "settings": "Document Type & Performance Settings",
@@ -66,27 +70,31 @@ CEVIRILER = {
             "Balanced (Recommended)",
             "Maximum Quality (Slow)",
         ],
+        "deskew_chk": "Auto Deskew (Tilted Photos)",
         "btn_files": "Select Image(s)",
         "btn_folder": "Select Folder (Batch)",
-        "btn_clear": "Clear List",
+        "btn_clear": "Clear",
         "btn_about": "About & Licenses",
-        "btn_start": "Start OCR & Export to Excel",
-        "list_title": "Files to Process",
-        "log_title": "Live Output & Process Log",
+        "btn_start": "1. Run OCR (Preview)",
+        "btn_export": "2. Export to Excel (.xlsx)",
+        "list_title": "Selected Files",
+        "preview_title": "Live Table Preview (Double-click any cell to edit)",
+        "log_title": "Process Log",
         "save_title": "Save Excel Table As",
         "warn_no_file": "Please select at least one image first.",
-        "done_title": "Completed",
-        "done_msg": "OCR process finished and Excel table created!",
+        "warn_no_data": "No data to export. Please run OCR first.",
+        "done_title": "Saved",
+        "done_msg": "Excel spreadsheet successfully exported!",
         "no_text_msg": "No text could be extracted from the images.",
         "about_title": "About & Open Source Licenses",
         "about_desc": (
-            "Geschwind OCR\nA lightweight and fast OCR tool that converts"
+            "Geschwind OCR v2.0\nA lightweight and fast OCR tool that converts"
             " documents, receipts, and images into editable Excel spreadsheets"
             " (.xlsx) in seconds."
         ),
     },
     "DE": {
-        "title": "Geschwind OCR - Schneller Dokument- & Excel-Tabellen-Konverter",
+        "title": "Geschwind OCR v2.0 - Dokument- & Excel-Tabellen-Konverter",
         "loading": "OCR-Engine wird gestartet, bitte warten...",
         "ready": "System Bereit (ONNX-Engine Aktiv)",
         "settings": "Dokumenttyp & Leistungseinstellungen",
@@ -104,23 +112,25 @@ CEVIRILER = {
             "Ausgewogen (Empfohlen)",
             "Maximale Qualität (Langsam)",
         ],
-        "btn_files": "Bild(er) auswählen",
-        "btn_folder": "Ordner auswählen (Stapel)",
-        "btn_clear": "Liste leeren",
+        "deskew_chk": "Automatische Schräglagenkorrektur",
+        "btn_files": "Bild(er) wählen",
+        "btn_folder": "Ordner wählen (Stapel)",
+        "btn_clear": "Leeren",
         "btn_about": "Über & Lizenzen",
-        "btn_start": "OCR starten & nach Excel exportieren",
-        "list_title": "Zu verarbeitende Dateien",
-        "log_title": "Live-Ausgabe & Protokoll",
+        "btn_start": "1. OCR starten (Vorschau)",
+        "btn_export": "2. Nach Excel exportieren",
+        "list_title": "Ausgewählte Dateien",
+        "preview_title": "Tabellenvorschau (Doppelklick auf Zelle zum Bearbeiten)",
+        "log_title": "Protokoll",
         "save_title": "Excel-Tabelle speichern unter",
         "warn_no_file": "Bitte wählen Sie zuerst mindestens ein Bild aus.",
-        "done_title": "Abgeschlossen",
-        "done_msg": (
-            "OCR-Vorgang beendet und Excel-Tabelle erfolgreich erstellt!"
-        ),
+        "warn_no_data": "Keine Daten vorhanden. Bitte starten Sie zuerst OCR.",
+        "done_title": "Gespeichert",
+        "done_msg": "Excel-Tabelle erfolgreich erstellt!",
         "no_text_msg": "Aus den Bildern konnte kein Text extrahiert werden.",
         "about_title": "Über & Open-Source-Lizenzen",
         "about_desc": (
-            "Geschwind OCR\nEin leichtes und schnelles OCR-Tool, das Dokumente,"
+            "Geschwind OCR v2.0\nEin leichtes und schnelles OCR-Tool, das Dokumente,"
             " Rechnungen und Bilder in Sekundenschnelle in bearbeitbare"
             " Excel-Tabellen (.xlsx) umwandelt."
         ),
@@ -139,17 +149,51 @@ LISANS_METNI = """Kullanılan Açık Kaynak Kütüphaneler / Third-Party Librari
 """
 
 
+def egim_duzelt(img):
+    """OpenCV ile hafif yamuk çekilmiş belgelerin eğimini otomatik düzeltir."""
+    gray = (
+        cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if len(img.shape) == 3 else img
+    )
+    thresh = cv2.threshold(
+        gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU
+    )[1]
+    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (25, 3))
+    dilated = cv2.dilate(thresh, kernel, iterations=1)
+
+    coords = np.column_stack(np.where(dilated > 0))
+    if len(coords) < 100:
+        return img
+
+    angle = cv2.minAreaRect(coords)[-1]
+    if angle < -45:
+        angle = -(90 + angle)
+    else:
+        angle = -angle
+
+    if 0.4 < abs(angle) < 15.0:
+        h, w = img.shape[:2]
+        center = (w // 2, h // 2)
+        M = cv2.getRotationMatrix2D(center, angle, 1.0)
+        bg_color = (255, 255, 255) if len(img.shape) == 3 else 255
+        img = cv2.warpAffine(
+            img,
+            M,
+            (w, h),
+            flags=cv2.INTER_CUBIC,
+            borderMode=cv2.BORDER_CONSTANT,
+            borderValue=bg_color,
+        )
+    return img
+
+
 def kutulari_tabloya_donustur(dosya_adi, boxes, txts, scores):
     """2D koordinat analizi ile metinleri gerçek satır ve yan yana sütunlara ayırır."""
     ogeler = []
     for box, text, score in zip(boxes, txts, scores):
-        if text is None or not str(text).strip():
-            continue
-        box_arr = np.asarray(box, dtype=float)
-        x_min = float(np.min(box_arr[:, 0]))
-        x_max = float(np.max(box_arr[:, 0]))
-        y_min = float(np.min(box_arr[:, 1]))
-        y_max = float(np.max(box_arr[:, 1]))
+        x_min = float(np.min(box[:, 0]))
+        x_max = float(np.max(box[:, 0]))
+        y_min = float(np.min(box[:, 1]))
+        y_max = float(np.max(box[:, 1]))
         y_center = (y_min + y_max) / 2.0
         height = max(10.0, y_max - y_min)
         ogeler.append({
@@ -157,17 +201,12 @@ def kutulari_tabloya_donustur(dosya_adi, boxes, txts, scores):
             "x_max": x_max,
             "y_center": y_center,
             "height": height,
-            "text": str(text).strip(),
-            "score": float(score) if score is not None else 0.0,
+            "text": text.strip(),
+            "score": float(score),
         })
 
-    if not ogeler:
-        return []
-
-    # 1. Dikey merkeze (y_center) göre yukarıdan aşağıya sırala
     ogeler.sort(key=lambda item: item["y_center"])
 
-    # 2. Dinamik yükseklik toleransı ile aynı satırdaki öğeleri grupla
     satirlar = []
     for oge in ogeler:
         yerlesti = False
@@ -182,7 +221,6 @@ def kutulari_tabloya_donustur(dosya_adi, boxes, txts, scores):
         if not yerlesti:
             satirlar.append([oge])
 
-    # 3. Her satırın kendi içinde soldan sağa (x_min) sırala ve çok yakın parçaları birleştir
     temiz_satirlar = []
     for satir in satirlar:
         satir.sort(key=lambda item: item["x_min"])
@@ -190,12 +228,11 @@ def kutulari_tabloya_donustur(dosya_adi, boxes, txts, scores):
         for oge in satir:
             if birlesik and (oge["x_min"] - birlesik[-1]["x_max"]) < 12:
                 birlesik[-1]["text"] += " " + oge["text"]
-                birlesik[-1]["x_max"] = max(birlesik[-1]["x_max"], oge["x_max"])
+                birlesik[-1]["x_max"] = oge["x_max"]
             else:
-                birlesik.append(dict(oge))
+                birlesik.append(oge)
         temiz_satirlar.append(birlesik)
 
-    # 4. Belge genelindeki sütun X eksenlerini (kümeleme) belirle
     tum_x = sorted([oge["x_min"] for satir in temiz_satirlar for oge in satir])
     sutun_merkezleri = []
     for x in tum_x:
@@ -204,41 +241,37 @@ def kutulari_tabloya_donustur(dosya_adi, boxes, txts, scores):
         else:
             sutun_merkezleri[-1] = (sutun_merkezleri[-1] + x) / 2.0
 
-    # 5. Her öğeyi en yakın sütun numarasına yerleştir
     tablo_satirlari = []
     for satir in temiz_satirlar:
-        satir_sozluk = {"Dosya_Adi": dosya_adi}
+        satir_sozluk = {"File_Name": dosya_adi}
         for i in range(len(sutun_merkezleri)):
-            satir_sozluk[f"Sutun_{i+1}"] = ""
+            satir_sozluk[f"Column_{i+1}"] = ""
 
         for oge in satir:
             en_yakin_idx = int(
                 np.argmin([abs(oge["x_min"] - sx) for sx in sutun_merkezleri])
             )
-            anahtar = f"Sutun_{en_yakin_idx+1}"
+            anahtar = f"Column_{en_yakin_idx+1}"
             if satir_sozluk[anahtar]:
                 satir_sozluk[anahtar] += " | " + oge["text"]
             else:
                 satir_sozluk[anahtar] = oge["text"]
-
         tablo_satirlari.append(satir_sozluk)
-
     return tablo_satirlari
 
 
 class GeschwindOCRUygulamasi:
-
     def __init__(self, root):
         self.root = root
-        self.dil = "TR"
+        self.dil = "EN"
         self.motor_hazir = False
         self.ocr_engine = None
         self.secili_dosyalar = []
         self.islem_devam_ediyor = False
-
-        self.root.geometry("860x620")
-        self.root.minsize(740, 520)
-
+        self.aktif_df = None
+        self.edit_entry = None
+        self.root.geometry("1040x700")
+        self.root.minsize(860, 580)
         self.arayuz_olustur()
         self.dili_uygula()
         threading.Thread(target=self.motoru_baslat, daemon=True).start()
@@ -247,9 +280,9 @@ class GeschwindOCRUygulamasi:
         return CEVIRILER[self.dil][anahtar]
 
     def arayuz_olustur(self):
-        ust_frame = ttk.Frame(self.root, padding=10)
+        # Üst Çubuk
+        ust_frame = ttk.Frame(self.root, padding=(10, 8))
         ust_frame.pack(fill=tk.X)
-
         self.durum_etiketi = ttk.Label(
             ust_frame, foreground="#d9534f", font=("Segoe UI", 10, "bold")
         )
@@ -258,7 +291,7 @@ class GeschwindOCRUygulamasi:
         dil_frame = ttk.Frame(ust_frame)
         dil_frame.pack(side=tk.RIGHT)
         ttk.Label(dil_frame, text="🌐").pack(side=tk.LEFT, padx=(0, 4))
-        self.dil_var = tk.StringVar(value="TR")
+        self.dil_var = tk.StringVar(value="EN")
         self.combo_dil = ttk.Combobox(
             dil_frame,
             textvariable=self.dil_var,
@@ -269,16 +302,16 @@ class GeschwindOCRUygulamasi:
         self.combo_dil.pack(side=tk.LEFT)
         self.combo_dil.bind("<<ComboboxSelected>>", self.dil_degisti)
 
-        self.ayar_frame = ttk.LabelFrame(self.root, padding=10)
-        self.ayar_frame.pack(fill=tk.X, padx=10, pady=5)
-
+        # Ayarlar Paneli
+        self.ayar_frame = ttk.LabelFrame(self.root, padding=8)
+        self.ayar_frame.pack(fill=tk.X, padx=10, pady=4)
         self.lbl_doc_type = ttk.Label(self.ayar_frame)
-        self.lbl_doc_type.grid(row=0, column=0, sticky=tk.W, padx=5, pady=5)
+        self.lbl_doc_type.grid(row=0, column=0, sticky=tk.W, padx=5, pady=4)
         self.belge_turu_idx = 0
         self.combo_belge = ttk.Combobox(
-            self.ayar_frame, state="readonly", width=38
+            self.ayar_frame, state="readonly", width=36
         )
-        self.combo_belge.grid(row=0, column=1, sticky=tk.W, padx=5, pady=5)
+        self.combo_belge.grid(row=0, column=1, sticky=tk.W, padx=5, pady=4)
         self.combo_belge.bind(
             "<<ComboboxSelected>>",
             lambda e: setattr(
@@ -287,51 +320,60 @@ class GeschwindOCRUygulamasi:
         )
 
         self.lbl_perf_mode = ttk.Label(self.ayar_frame)
-        self.lbl_perf_mode.grid(row=0, column=2, sticky=tk.W, padx=15, pady=5)
+        self.lbl_perf_mode.grid(row=0, column=2, sticky=tk.W, padx=12, pady=4)
         self.perf_modu_idx = 1
         self.combo_perf = ttk.Combobox(
-            self.ayar_frame, state="readonly", width=32
+            self.ayar_frame, state="readonly", width=30
         )
-        self.combo_perf.grid(row=0, column=3, sticky=tk.W, padx=5, pady=5)
+        self.combo_perf.grid(row=0, column=3, sticky=tk.W, padx=5, pady=4)
         self.combo_perf.bind(
             "<<ComboboxSelected>>",
-            lambda e: setattr(
-                self, "perf_modu_idx", self.combo_perf.current()
-            ),
+            lambda e: setattr(self, "perf_modu_idx", self.combo_perf.current()),
         )
 
-        btn_frame = ttk.Frame(self.root, padding=10)
+        self.deskew_var = tk.BooleanVar(value=True)
+        self.chk_deskew = ttk.Checkbutton(
+            self.ayar_frame, variable=self.deskew_var
+        )
+        self.chk_deskew.grid(row=0, column=4, sticky=tk.W, padx=12, pady=4)
+
+        # Aksiyon Butonları
+        btn_frame = ttk.Frame(self.root, padding=(10, 6))
         btn_frame.pack(fill=tk.X)
         self.btn_dosya = ttk.Button(
             btn_frame, command=self.dosya_sec, state=tk.DISABLED
         )
-        self.btn_dosya.pack(side=tk.LEFT, padx=4)
+        self.btn_dosya.pack(side=tk.LEFT, padx=3)
         self.btn_klasor = ttk.Button(
             btn_frame, command=self.klasor_sec, state=tk.DISABLED
         )
-        self.btn_klasor.pack(side=tk.LEFT, padx=4)
-        self.btn_temizle = ttk.Button(
-            btn_frame, command=self.listeyi_temizle
-        )
-        self.btn_temizle.pack(side=tk.LEFT, padx=4)
+        self.btn_klasor.pack(side=tk.LEFT, padx=3)
+        self.btn_temizle = ttk.Button(btn_frame, command=self.listeyi_temizle)
+        self.btn_temizle.pack(side=tk.LEFT, padx=3)
         self.btn_hakkinda = ttk.Button(
             btn_frame, command=self.hakkinda_penceresi
         )
-        self.btn_hakkinda.pack(side=tk.LEFT, padx=4)
+        self.btn_hakkinda.pack(side=tk.LEFT, padx=3)
+        self.btn_export = ttk.Button(
+            btn_frame, command=self.excele_kaydet, state=tk.DISABLED
+        )
+        self.btn_export.pack(side=tk.RIGHT, padx=3)
         self.btn_baslat = ttk.Button(
             btn_frame, command=self.islemi_baslat, state=tk.DISABLED
         )
-        self.btn_baslat.pack(side=tk.RIGHT, padx=4)
+        self.btn_baslat.pack(side=tk.RIGHT, padx=3)
 
-        orta_frame = ttk.Frame(self.root, padding=10)
-        orta_frame.pack(fill=tk.BOTH, expand=True)
+        # Ana İçerik Alanı
+        orta_paned = ttk.PanedWindow(self.root, orient=tk.HORIZONTAL)
+        orta_paned.pack(fill=tk.BOTH, expand=True, padx=10, pady=4)
 
-        self.sol_liste_frame = ttk.LabelFrame(orta_frame, padding=5)
-        self.sol_liste_frame.pack(
-            side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 5)
-        )
+        # Sol Panel
+        sol_panel = ttk.Frame(orta_paned)
+        orta_paned.add(sol_panel, weight=1)
+        self.sol_liste_frame = ttk.LabelFrame(sol_panel, padding=4)
+        self.sol_liste_frame.pack(fill=tk.BOTH, expand=True, pady=(0, 4))
         self.listbox_dosyalar = tk.Listbox(
-            self.sol_liste_frame, selectmode=tk.EXTENDED
+            self.sol_liste_frame, selectmode=tk.EXTENDED, height=8
         )
         self.listbox_dosyalar.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         sb_sol = ttk.Scrollbar(
@@ -342,12 +384,14 @@ class GeschwindOCRUygulamasi:
         sb_sol.pack(side=tk.RIGHT, fill=tk.Y)
         self.listbox_dosyalar.config(yscrollcommand=sb_sol.set)
 
-        self.sag_log_frame = ttk.LabelFrame(orta_frame, padding=5)
-        self.sag_log_frame.pack(
-            side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=(5, 0)
-        )
+        self.sag_log_frame = ttk.LabelFrame(sol_panel, padding=4)
+        self.sag_log_frame.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
         self.txt_log = tk.Text(
-            self.sag_log_frame, wrap=tk.WORD, state=tk.DISABLED, font=("Consolas", 9)
+            self.sag_log_frame,
+            wrap=tk.WORD,
+            state=tk.DISABLED,
+            font=("Consolas", 9),
+            height=8,
         )
         self.txt_log.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         sb_sag = ttk.Scrollbar(
@@ -356,7 +400,28 @@ class GeschwindOCRUygulamasi:
         sb_sag.pack(side=tk.RIGHT, fill=tk.Y)
         self.txt_log.config(yscrollcommand=sb_sag.set)
 
-        alt_frame = ttk.Frame(self.root, padding=10)
+        # Sağ Panel: Canlı Düzenlenebilir Tablo (Treeview)
+        self.preview_frame = ttk.LabelFrame(orta_paned, padding=5)
+        orta_paned.add(self.preview_frame, weight=3)
+        tree_container = ttk.Frame(self.preview_frame)
+        tree_container.pack(fill=tk.BOTH, expand=True)
+        self.tree = ttk.Treeview(tree_container, show="headings")
+        vsb = ttk.Scrollbar(
+            tree_container, orient=tk.VERTICAL, command=self.tree.yview
+        )
+        hsb = ttk.Scrollbar(
+            tree_container, orient=tk.HORIZONTAL, command=self.tree.xview
+        )
+        self.tree.configure(yscrollcommand=vsb.set, xscrollcommand=hsb.set)
+        self.tree.grid(row=0, column=0, sticky="nsew")
+        vsb.grid(row=0, column=1, sticky="ns")
+        hsb.grid(row=1, column=0, sticky="ew")
+        tree_container.grid_rowconfigure(0, weight=1)
+        tree_container.grid_columnconfigure(0, weight=1)
+        self.tree.bind("<Double-1>", self.hucre_duzenle)
+
+        # Alt İlerleme Çubuğu
+        alt_frame = ttk.Frame(self.root, padding=(10, 6))
         alt_frame.pack(fill=tk.X)
         self.progress = ttk.Progressbar(alt_frame, mode="determinate")
         self.progress.pack(fill=tk.X)
@@ -373,6 +438,7 @@ class GeschwindOCRUygulamasi:
         self.ayar_frame.config(text=self.t("settings"))
         self.lbl_doc_type.config(text=self.t("doc_type"))
         self.lbl_perf_mode.config(text=self.t("perf_mode"))
+        self.chk_deskew.config(text=self.t("deskew_chk"))
         self.combo_belge.config(values=self.t("doc_options"))
         self.combo_belge.current(self.belge_turu_idx)
         self.combo_perf.config(values=self.t("perf_options"))
@@ -382,8 +448,10 @@ class GeschwindOCRUygulamasi:
         self.btn_temizle.config(text=self.t("btn_clear"))
         self.btn_hakkinda.config(text=self.t("btn_about"))
         self.btn_baslat.config(text=self.t("btn_start"))
+        self.btn_export.config(text=self.t("btn_export"))
         self.sol_liste_frame.config(text=self.t("list_title"))
         self.sag_log_frame.config(text=self.t("log_title"))
+        self.preview_frame.config(text=self.t("preview_title"))
 
     def hakkinda_penceresi(self):
         pencere = tk.Toplevel(self.root)
@@ -415,7 +483,7 @@ class GeschwindOCRUygulamasi:
             self.root.after(0, self.motor_hazir_ui)
         except Exception as e:
             self.root.after(
-                0, lambda err=str(e): messagebox.showerror("Error", f"OCR Init Error: {err}")
+                0, lambda: messagebox.showerror("Error", f"OCR Init Error: {e}")
             )
 
     def motor_hazir_ui(self):
@@ -436,13 +504,13 @@ class GeschwindOCRUygulamasi:
             ]
         )
         if dosyalar:
-            eklenen = 0
             for d in dosyalar:
                 if d not in self.secili_dosyalar:
                     self.secili_dosyalar.append(d)
                     self.listbox_dosyalar.insert(tk.END, os.path.basename(d))
-                    eklenen += 1
-            self.log_yaz(f"[+] +{eklenen} | Total: {len(self.secili_dosyalar)}")
+            self.log_yaz(
+                f"[+] +{len(dosyalar)} | Total: {len(self.secili_dosyalar)}"
+            )
 
     def klasor_sec(self):
         klasor = filedialog.askdirectory()
@@ -463,13 +531,17 @@ class GeschwindOCRUygulamasi:
             return
         self.secili_dosyalar.clear()
         self.listbox_dosyalar.delete(0, tk.END)
+        self.tree.delete(*self.tree.get_children())
+        self.aktif_df = None
+        self.btn_export.config(state=tk.DISABLED)
         self.progress["value"] = 0
 
-    def goruntu_on_isleme(self, dosya_yolu, belge_idx, perf_idx):
+    def goruntu_on_isleme(self, dosya_yolu, belge_idx, perf_idx, deskew_aktif):
         img_array = np.fromfile(dosya_yolu, np.uint8)
         img = cv2.imdecode(img_array, cv2.IMREAD_COLOR)
         if img is None:
             return None
+
         max_boyut = [1024, 1600, 2400][perf_idx]
         h, w = img.shape[:2]
         if max(h, w) > max_boyut:
@@ -477,6 +549,14 @@ class GeschwindOCRUygulamasi:
             img = cv2.resize(
                 img, (int(w * oran), int(h * oran)), interpolation=cv2.INTER_AREA
             )
+
+        img = cv2.copyMakeBorder(
+            img, 25, 25, 25, 25, cv2.BORDER_CONSTANT, value=(255, 255, 255)
+        )
+
+        if deskew_aktif:
+            img = egim_duzelt(img)
+
         if belge_idx == 2:
             gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
             clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
@@ -492,28 +572,20 @@ class GeschwindOCRUygulamasi:
             return
         if self.islem_devam_ediyor:
             return
-        kayit_yolu = filedialog.asksaveasfilename(
-            defaultextension=".xlsx",
-            filetypes=[("Excel File", "*.xlsx")],
-            initialfile="Geschwind_OCR_Tablo.xlsx",
-            title=self.t("save_title"),
-        )
-        if not kayit_yolu:
-            return
         self.islem_devam_ediyor = True
         self.btn_baslat.config(state=tk.DISABLED)
+        self.btn_export.config(state=tk.DISABLED)
         self.btn_dosya.config(state=tk.DISABLED)
         self.btn_klasor.config(state=tk.DISABLED)
         self.progress["maximum"] = len(self.secili_dosyalar)
         self.progress["value"] = 0
-        threading.Thread(
-            target=self.ocr_islem_dongusu, args=(kayit_yolu,), daemon=True
-        ).start()
+        threading.Thread(target=self.ocr_islem_dongusu, daemon=True).start()
 
-    def ocr_islem_dongusu(self, kayit_yolu):
+    def ocr_islem_dongusu(self):
         tum_veriler = []
         belge_idx = self.belge_turu_idx
         perf_idx = self.perf_modu_idx
+        deskew_aktif = self.deskew_var.get()
         tablo_modu = belge_idx in (0, 2)
         use_cls = belge_idx in (1, 2)
 
@@ -526,25 +598,16 @@ class GeschwindOCRUygulamasi:
                 ),
             )
             try:
-                islenmis_img = self.goruntu_on_isleme(yol, belge_idx, perf_idx)
+                islenmis_img = self.goruntu_on_isleme(
+                    yol, belge_idx, perf_idx, deskew_aktif
+                )
                 if islenmis_img is None:
-                    self.root.after(
-                        0, lambda: self.log_yaz("  -> ERR: Image could not be read")
-                    )
                     continue
-
                 result = self.ocr_engine(islenmis_img, use_cls=use_cls)
-                boxes = getattr(result, "boxes", None)
-                txts = getattr(result, "txts", None)
-                scores = getattr(result, "scores", None)
-
-                if boxes is not None and len(boxes) > 0 and txts is not None:
-                    if scores is None:
-                        scores = [0.0] * len(txts)
-
+                if result.boxes is not None and len(result.boxes) > 0:
                     if tablo_modu:
                         tablo_satirlari = kutulari_tabloya_donustur(
-                            dosya_adi, boxes, txts, scores
+                            dosya_adi, result.boxes, result.txts, result.scores
                         )
                         tum_veriler.extend(tablo_satirlari)
                         self.root.after(
@@ -554,76 +617,164 @@ class GeschwindOCRUygulamasi:
                             ),
                         )
                     else:
-                        eklenen_blok = 0
-                        for box, text, score in zip(boxes, txts, scores):
-                            if text is None or not str(text).strip():
-                                continue
-                            box_arr = np.asarray(box, dtype=float)
-                            x_min = int(np.min(box_arr[:, 0]))
-                            y_center = int(np.mean(box_arr[:, 1]))
+                        for box, text, score in zip(
+                            result.boxes, result.txts, result.scores
+                        ):
+                            x_min = int(np.min(box[:, 0]))
+                            y_center = int(np.mean(box[:, 1]))
                             satir_grubu = round(y_center / 18) * 18
                             tum_veriler.append({
-                                "Dosya_Adi": dosya_adi,
+                                "File_Name": dosya_adi,
                                 "Satir_Y": satir_grubu,
-                                "Sutun_X": x_min,
-                                "Okunan_Metin": str(text).strip(),
+                                "Column_X": x_min,
+                                "Okunan_Metin": text,
                                 "Guven_Skoru": round(float(score), 4),
                             })
-                            eklenen_blok += 1
                         self.root.after(
-                            0, lambda c=eklenen_blok: self.log_yaz(f"  -> {c} blocks")
+                            0,
+                            lambda c=len(result.txts): self.log_yaz(
+                                f"  -> {c} blocks"
+                            ),
                         )
-                else:
-                    self.root.after(0, lambda: self.log_yaz("  -> 0 blocks"))
             except Exception as e:
-                self.root.after(0, lambda err=str(e): self.log_yaz(f"  -> ERR: {err}"))
+                self.root.after(
+                    0, lambda err=str(e): self.log_yaz(f"  -> ERR: {err}")
+                )
             self.root.after(0, lambda i=idx: self.progress.configure(value=i))
 
         if tum_veriler:
-            try:
-                df = pd.DataFrame(tum_veriler).fillna("")
-                if tablo_modu:
-                    # Sütunları Dosya_Adi ve sıralı Sutun_1, Sutun_2... şeklinde düzenle
-                    sutun_sirasi = ["Dosya_Adi"] + sorted(
-                        [c for c in df.columns if c.startswith("Sutun_")],
-                        key=lambda name: int(name.split("_")[1]),
-                    )
-                    kalan_sutunlar = [c for c in df.columns if c not in sutun_sirasi]
-                    df = df[sutun_sirasi + kalan_sutunlar]
-                else:
-                    df = df.sort_values(by=["Dosya_Adi", "Satir_Y", "Sutun_X"])
-
-                with pd.ExcelWriter(kayit_yolu, engine="openpyxl") as writer:
-                    df.to_excel(writer, index=False, sheet_name="Geschwind_OCR")
-                    worksheet = writer.sheets["Geschwind_OCR"]
-                    for col in worksheet.columns:
-                        max_len = max(
-                            len(str(cell.value or "")) for cell in col
-                        )
-                        col_letter = col[0].column_letter
-                        worksheet.column_dimensions[col_letter].width = min(
-                            max_len + 4, 50
-                        )
-
-                self.root.after(
-                    0, lambda: self.log_yaz(f"\n[SAVED] {kayit_yolu}")
-                )
-                self.root.after(
-                    0,
-                    lambda: messagebox.showinfo(
-                        self.t("done_title"), self.t("done_msg")
-                    ),
-                )
-            except Exception as e:
-                self.root.after(
-                    0, lambda err=str(e): messagebox.showerror("Error", str(e))
-                )
+            df = pd.DataFrame(tum_veriler).fillna("")
+            if not tablo_modu:
+                df = df.sort_values(by=["File_Name", "Satir_Y", "Column_X"])
+            self.aktif_df = df
+            self.root.after(0, self.onizlemeyi_doldur)
         else:
             self.root.after(
                 0, lambda: messagebox.showwarning("!", self.t("no_text_msg"))
             )
-
         self.root.after(0, self.islem_bitti_ui)
+
+    def onizlemeyi_doldur(self):
+        self.tree.delete(*self.tree.get_children())
+        if self.aktif_df is None or self.aktif_df.empty:
+            return
+        sutunlar = list(self.aktif_df.columns)
+        self.tree["columns"] = sutunlar
+        for col in sutunlar:
+            self.tree.heading(col, text=col)
+            genislik = 160 if col != "File_Name" else 140
+            self.tree.column(col, width=genislik, minwidth=80, anchor=tk.W)
+        for _, row in self.aktif_df.iterrows():
+            self.tree.insert("", tk.END, values=list(row))
+        self.btn_export.config(state=tk.NORMAL)
+        self.log_yaz("[OK] Preview ready. Double-click cells to edit.")
+
+    def hucre_duzenle(self, event):
+        """Önizleme tablosunda çift tıklanan hücreyi yerinde düzenlemeye açar."""
+        if self.edit_entry:
+            self.edit_entry.destroy()
+            self.edit_entry = None
+        region = self.tree.identify("region", event.x, event.y)
+        if region != "cell":
+            return
+        row_id = self.tree.identify_row(event.y)
+        col_id = self.tree.identify_column(event.x)
+        if not row_id or not col_id:
+            return
+        col_idx = int(col_id.replace("#", "")) - 1
+        bbox = self.tree.bbox(row_id, col_id)
+        if not bbox:
+            return
+        x, y, w, h = bbox
+        mevcut_deger = self.tree.item(row_id, "values")[col_idx]
+        self.edit_entry = ttk.Entry(self.tree)
+        self.edit_entry.place(x=x, y=y, width=w, height=h)
+        self.edit_entry.insert(0, mevcut_deger)
+        self.edit_entry.focus()
+
+        def kaydet(e=None):
+            if not self.edit_entry:
+                return
+            yeni_deger = self.edit_entry.get()
+            degerler = list(self.tree.item(row_id, "values"))
+            degerler[col_idx] = yeni_deger
+            self.tree.item(row_id, values=degerler)
+            self.edit_entry.destroy()
+            self.edit_entry = None
+
+        def iptal(e=None):
+            if self.edit_entry:
+                self.edit_entry.destroy()
+                self.edit_entry = None
+
+        self.edit_entry.bind("<Return>", kaydet)
+        self.edit_entry.bind("<FocusOut>", kaydet)
+        self.edit_entry.bind("<Escape>", iptal)
+
+    def excele_kaydet(self):
+        """Önizleme tablosundaki güncel (düzenlenmiş) verileri kurumsal tasarımla Excel'e yazar."""
+        satir_idler = self.tree.get_children()
+        if not satir_idler:
+            messagebox.showwarning("!", self.t("warn_no_data"))
+            return
+        kayit_yolu = filedialog.asksaveasfilename(
+            defaultextension=".xlsx",
+            filetypes=[("Excel File", "*.xlsx")],
+            initialfile="Geschwind_OCR_Tablo.xlsx",
+            title=self.t("save_title"),
+        )
+        if not kayit_yolu:
+            return
+        try:
+            sutunlar = list(self.tree["columns"])
+            veriler = [self.tree.item(rid, "values") for rid in satir_idler]
+            df = pd.DataFrame(veriler, columns=sutunlar)
+            with pd.ExcelWriter(kayit_yolu, engine="openpyxl") as writer:
+                df.to_excel(writer, index=False, sheet_name="Geschwind_OCR")
+                ws = writer.sheets["Geschwind_OCR"]
+
+                header_fill = PatternFill(
+                    start_color="1F4E78", end_color="1F4E78", fill_type="solid"
+                )
+                header_font = Font(color="FFFFFF", bold=True, size=11)
+                zebra_fill = PatternFill(
+                    start_color="F4F7FA", end_color="F4F7FA", fill_type="solid"
+                )
+                ince_kenar = Side(border_style="thin", color="D9D9D9")
+                hucre_kenarligi = Border(
+                    left=ince_kenar,
+                    right=ince_kenar,
+                    top=ince_kenar,
+                    bottom=ince_kenar,
+                )
+
+                ws.freeze_panes = "A2"
+                for cell in ws[1]:
+                    cell.fill = header_fill
+                    cell.font = header_font
+                    cell.alignment = Alignment(horizontal="left", vertical="center")
+                    cell.border = hucre_kenarligi
+                ws.row_dimensions[1].height = 24
+
+                for row_idx, row in enumerate(ws.iter_rows(min_row=2), start=2):
+                    ws.row_dimensions[row_idx].height = 20
+                    for cell in row:
+                        cell.border = hucre_kenarligi
+                        cell.alignment = Alignment(
+                            horizontal="left", vertical="center"
+                        )
+                        if row_idx % 2 == 0:
+                            cell.fill = zebra_fill
+
+                for col in ws.columns:
+                    max_len = max(len(str(cell.value or "")) for cell in col)
+                    col_letter = col[0].column_letter
+                    ws.column_dimensions[col_letter].width = min(max_len + 5, 55)
+
+            self.log_yaz(f"[SAVED] {kayit_yolu}")
+            messagebox.showinfo(self.t("done_title"), self.t("done_msg"))
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
 
     def islem_bitti_ui(self):
         self.islem_devam_ediyor = False
