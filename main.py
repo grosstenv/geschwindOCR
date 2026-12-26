@@ -137,6 +137,258 @@ CEVIRILER = {
             " Excel-Tabellen (.xlsx) umwandelt."
         ),
     },
+    "FR": {
+        "title": "Geschwind OCR v2.0 - Convertisseur Intelligent de Documents & Tableaux Excel",
+        "loading": "Initialisation du moteur OCR, veuillez patienter...",
+        "ready": "Système Prêt (Moteur ONNX Actif)",
+        "settings": "Type de Document & Paramètres de Performance",
+        "doc_type": "Type de document :",
+        "doc_options": [
+            "Tableau Excel (Grille Multi-Colonnes)",
+            "Document Général / Texte Brut (Liste)",
+            "Facture / Reçu (Contraste + Tableau)",
+            "Carte d'Identité / Petit Texte",
+            "Livre / Article / Capture d'écran",
+        ],
+        "perf_mode": "Mode de performance :",
+        "perf_options": [
+            "Haute Vitesse (Faible RAM / Ancien PC)",
+            "Équilibré (Recommandé)",
+            "Qualité Maximale (Lent)",
+        ],
+        "deskew_chk": "Redressement Automatique (Photos Inclinées)",
+        "btn_files": "Sélectionner Image(s)",
+        "btn_folder": "Sélectionner Dossier (Lot)",
+        "btn_clear": "Effacer",
+        "btn_about": "À Propos & Licences",
+        "btn_start": "1. Lancer OCR (Aperçu)",
+        "btn_export": "2. Exporter vers Excel (.xlsx)",
+        "list_title": "Fichiers Sélectionnés",
+        "preview_title": "Aperçu du Tableau (Double-cliquez sur une cellule pour modifier)",
+        "log_title": "Journal de Traitement",
+        "save_title": "Enregistrer le Tableau Excel Sous",
+        "warn_no_file": "Veuillez d'abord sélectionner au moins une image.",
+        "warn_no_data": "Aucune donnée à exporter. Lancez d'abord l'OCR.",
+        "done_title": "Enregistré",
+        "done_msg": "Feuille de calcul Excel exportée avec succès !",
+        "no_text_msg": "Aucun texte n'a pu être extrait des images.",
+        "about_title": "À Propos et Licences Open Source",
+        "about_desc": (
+            "Geschwind OCR v2.0\nUn outil OCR léger et rapide qui convertit"
+            " documents, reçus et images en feuilles Excel modifiables"
+            " (.xlsx) en quelques secondes."
+        ),
+    },
+    "ES": {
+        "title": "Geschwind OCR v2.0 - Conversor Inteligente de Documentos y Tablas Excel",
+        "loading": "Iniciando motor OCR, por favor espere...",
+        "ready": "Sistema Listo (Motor ONNX Activo)",
+        "settings": "Tipo de Documento y Configuración de Rendimiento",
+        "doc_type": "Tipo de documento:",
+        "doc_options": [
+            "Tabla Excel (Cuadrícula Multicolumna)",
+            "Documento General / Texto Plano (Lista)",
+            "Factura / Recibo (Contraste + Tabla)",
+            "DNI / Tarjeta / Texto Pequeño",
+            "Libro / Artículo / Captura de Pantalla",
+        ],
+        "perf_mode": "Modo de rendimiento:",
+        "perf_options": [
+            "Alta Velocidad (Poca RAM / PC Antiguo)",
+            "Equilibrado (Recomendado)",
+            "Máxima Calidad (Lento)",
+        ],
+        "deskew_chk": "Enderezado Automático (Fotos Inclinadas)",
+        "btn_files": "Seleccionar Imagen(es)",
+        "btn_folder": "Seleccionar Carpeta (Lote)",
+        "btn_clear": "Limpiar",
+        "btn_about": "Acerca de y Licencias",
+        "btn_start": "1. Iniciar OCR (Vista Previa)",
+        "btn_export": "2. Exportar a Excel (.xlsx)",
+        "list_title": "Archivos Seleccionados",
+        "preview_title": "Vista Previa de Tabla (Doble clic en celda para editar)",
+        "log_title": "Registro de Proceso",
+        "save_title": "Guardar Tabla Excel Como",
+        "warn_no_file": "Por favor, seleccione primero al menos una imagen.",
+        "warn_no_data": "No hay datos para exportar. Ejecute primero el OCR.",
+        "done_title": "Guardado",
+        "done_msg": "¡Hoja de cálculo Excel exportada con éxito!",
+        "no_text_msg": "No se pudo extraer texto de las imágenes.",
+        "about_title": "Acerca de y Licencias de Código Abierto",
+        "about_desc": (
+            "Geschwind OCR v2.0\nUna herramienta OCR ligera y rápida que convierte"
+            " documentos, recibos e imágenes en hojas de cálculo Excel editables"
+            " (.xlsx) en segundos."
+        ),
+    },
+    "IT": {
+        "title": "Geschwind OCR v2.0 - Convertitore Intelligente di Documenti e Tabelle Excel",
+        "loading": "Inizializzazione motore OCR, attendere prego...",
+        "ready": "Sistema Pronto (Motore ONNX Attivo)",
+        "settings": "Tipo di Documento e Impostazioni Prestazioni",
+        "doc_type": "Tipo di documento:",
+        "doc_options": [
+            "Tabella Excel (Griglia Multicolonna)",
+            "Documento Generale / Testo Semplice (Elenco)",
+            "Fattura / Scontrino (Contrasto + Tabella)",
+            "Carta d'Identità / Testo Piccolo",
+            "Libro / Articolo / Schermata",
+        ],
+        "perf_mode": "Modalità prestazioni:",
+        "perf_options": [
+            "Alta Velocità (Poca RAM / PC Vecchio)",
+            "Bilanciato (Consigliato)",
+            "Massima Qualità (Lento)",
+        ],
+        "deskew_chk": "Raddrizzamento Automatico (Foto Inclinate)",
+        "btn_files": "Seleziona Immagine/i",
+        "btn_folder": "Seleziona Cartella (Batch)",
+        "btn_clear": "Pulisci",
+        "btn_about": "Informazioni e Licenze",
+        "btn_start": "1. Avvia OCR (Anteprima)",
+        "btn_export": "2. Esporta in Excel (.xlsx)",
+        "list_title": "File Selezionati",
+        "preview_title": "Anteprima Tabella (Doppio clic sulla cella per modificare)",
+        "log_title": "Registro Operazioni",
+        "save_title": "Salva Tabella Excel Come",
+        "warn_no_file": "Seleziona prima almeno un'immagine.",
+        "warn_no_data": "Nessun dato da esportare. Avvia prima l'OCR.",
+        "done_title": "Salvato",
+        "done_msg": "Foglio di calcolo Excel esportato con successo!",
+        "no_text_msg": "Impossibile estrarre testo dalle immagini.",
+        "about_title": "Informazioni e Licenze Open Source",
+        "about_desc": (
+            "Geschwind OCR v2.0\nUno strumento OCR leggero e veloce che converte"
+            " documenti, ricevute e immagini in fogli Excel modificabili"
+            " (.xlsx) in pochi secondi."
+        ),
+    },
+    "NL": {
+        "title": "Geschwind OCR v2.0 - Slimme Document- & Excel-Tabelconverter",
+        "loading": "OCR-engine wordt gestart, even geduld...",
+        "ready": "Systeem Gereed (ONNX-engine Actief)",
+        "settings": "Documenttype & Prestatie-instellingen",
+        "doc_type": "Documenttype:",
+        "doc_options": [
+            "Excel-tabel (Raster met Meerdere Kolommen)",
+            "Algemeen Document / Platte Tekst (Lijst)",
+            "Factuur / Bon (Contrast + Tabel)",
+            "ID-kaart / Kleine Tekst",
+            "Boek / Artikel / Schermafbeelding",
+        ],
+        "perf_mode": "Prestatiemodus:",
+        "perf_options": [
+            "Hoge Snelheid (Weinig RAM / Oude PC)",
+            "Gebalanceerd (Aanbevolen)",
+            "Maximale Kwaliteit (Traag)",
+        ],
+        "deskew_chk": "Automatisch Rechtzetten (Scheve Foto's)",
+        "btn_files": "Afbeelding(en) Selecteren",
+        "btn_folder": "Map Selecteren (Batch)",
+        "btn_clear": "Wissen",
+        "btn_about": "Over & Licenties",
+        "btn_start": "1. OCR Starten (Voorbeeld)",
+        "btn_export": "2. Exporteren naar Excel (.xlsx)",
+        "list_title": "Geselecteerde Bestanden",
+        "preview_title": "Tabelvoorbeeld (Dubbelklik op een cel om te bewerken)",
+        "log_title": "Proceslogboek",
+        "save_title": "Excel-tabel Opslaan Als",
+        "warn_no_file": "Selecteer eerst minstens één afbeelding.",
+        "warn_no_data": "Geen gegevens om te exporteren. Start eerst OCR.",
+        "done_title": "Opgeslagen",
+        "done_msg": "Excel-werkblad succesvol geëxporteerd!",
+        "no_text_msg": "Er kon geen tekst uit de afbeeldingen worden gehaald.",
+        "about_title": "Over & Open Source-licenties",
+        "about_desc": (
+            "Geschwind OCR v2.0\nEen lichte en snelle OCR-tool die documenten,"
+            " bonnen en afbeeldingen binnen enkele seconden omzet in bewerkbare"
+            " Excel-spreadsheets (.xlsx)."
+        ),
+    },
+    "PT": {
+        "title": "Geschwind OCR v2.0 - Conversor Inteligente de Documentos e Tabelas Excel",
+        "loading": "Inicializando motor OCR, aguarde...",
+        "ready": "Sistema Pronto (Motor ONNX Ativo)",
+        "settings": "Tipo de Documento e Configurações de Desempenho",
+        "doc_type": "Tipo de documento:",
+        "doc_options": [
+            "Tabela Excel (Grade Multicoluna)",
+            "Documento Geral / Texto Simples (Lista)",
+            "Fatura / Recibo (Contraste + Tabela)",
+            "Cartão de Identidade / Texto Pequeno",
+            "Livro / Artigo / Captura de Tela",
+        ],
+        "perf_mode": "Modo de desempenho:",
+        "perf_options": [
+            "Alta Velocidade (Pouca RAM / PC Antigo)",
+            "Equilibrado (Recomendado)",
+            "Qualidade Máxima (Lento)",
+        ],
+        "deskew_chk": "Alinhamento Automático (Fotos Inclinadas)",
+        "btn_files": "Selecionar Imagem(ns)",
+        "btn_folder": "Selecionar Pasta (Lote)",
+        "btn_clear": "Limpar",
+        "btn_about": "Sobre e Licenças",
+        "btn_start": "1. Iniciar OCR (Pré-visualizar)",
+        "btn_export": "2. Exportar para Excel (.xlsx)",
+        "list_title": "Arquivos Selecionados",
+        "preview_title": "Pré-visualização da Tabela (Clique duas vezes na célula para editar)",
+        "log_title": "Registro de Processo",
+        "save_title": "Salvar Tabela Excel Como",
+        "warn_no_file": "Por favor, selecione pelo menos uma imagem primeiro.",
+        "warn_no_data": "Nenhum dado para exportar. Execute o OCR primeiro.",
+        "done_title": "Salvo",
+        "done_msg": "Planilha Excel exportada com sucesso!",
+        "no_text_msg": "Nenhum texto pôde ser extraído das imagens.",
+        "about_title": "Sobre e Licenças de Código Aberto",
+        "about_desc": (
+            "Geschwind OCR v2.0\nUma ferramenta OCR leve e rápida que converte"
+            " documentos, recibos e imagens em planilhas Excel editáveis"
+            " (.xlsx) em segundos."
+        ),
+    },
+    "PL": {
+        "title": "Geschwind OCR v2.0 - Inteligentny Konwerter Dokumentów i Tabel Excel",
+        "loading": "Inicjalizacja silnika OCR, proszę czekać...",
+        "ready": "System Gotowy (Silnik ONNX Aktywny)",
+        "settings": "Typ Dokumentu i Ustawienia Wydajności",
+        "doc_type": "Typ dokumentu:",
+        "doc_options": [
+            "Tabela Excel (Siatka Wielokolumnowa)",
+            "Dokument Ogólny / Zwykły Tekst (Lista)",
+            "Faktura / Paragon (Kontrast + Tabela)",
+            "Dowód / Karta / Mały Tekst",
+            "Książka / Artykuł / Zrzut Ekranu",
+        ],
+        "perf_mode": "Tryb wydajności:",
+        "perf_options": [
+            "Wysoka Szybkość (Mało RAM / Starszy PC)",
+            "Zrównoważony (Zalecany)",
+            "Maksymalna Jakość (Wolny)",
+        ],
+        "deskew_chk": "Automatyczne Prostowanie (Krzywe Zdjęcia)",
+        "btn_files": "Wybierz Obrazy",
+        "btn_folder": "Wybierz Folder (Wsadowo)",
+        "btn_clear": "Wyczyść",
+        "btn_about": "O Programie i Licencje",
+        "btn_start": "1. Uruchom OCR (Podgląd)",
+        "btn_export": "2. Eksportuj do Excela (.xlsx)",
+        "list_title": "Wybrane Pliki",
+        "preview_title": "Podgląd Tabeli (Kliknij dwukrotnie komórkę, aby edytować)",
+        "log_title": "Dziennik Operacji",
+        "save_title": "Zapisz Tabelę Excel Jako",
+        "warn_no_file": "Najpierw wybierz co najmniej jeden obraz.",
+        "warn_no_data": "Brak danych do eksportu. Najpierw uruchom OCR.",
+        "done_title": "Zapisano",
+        "done_msg": "Arkusz Excel został pomyślnie wyeksportowany!",
+        "no_text_msg": "Nie udało się wyodrębnić tekstu z obrazów.",
+        "about_title": "O Programie i Licencje Open Source",
+        "about_desc": (
+            "Geschwind OCR v2.0\nLekkie i szybkie narzędzie OCR, które zamienia"
+            " dokumenty, paragony i obrazy w edytowalne arkusze Excel"
+            " (.xlsx) w kilka sekund."
+        ),
+    },
 }
 
 LISANS_METNI = """Kullanılan Açık Kaynak Kütüphaneler / Third-Party Libraries:
@@ -265,8 +517,8 @@ def kutulari_tabloya_donustur(dosya_adi, boxes, txts, scores):
 class GeschwindOCRUygulamasi:
     def __init__(self, root):
         self.root = root
-        self.dil = locale.getlocale()[0][:2] if locale.getlocale()[0] else os.environ.get("LANG", "")[:2]
-        self.dil = self.dil if self.dil in CEVIRILER else "EN"
+        raw_lang = (locale.getlocale()[0] or os.environ.get("LANG") or os.environ.get("LC_ALL") or "EN")[:2].upper()
+        self.dil = raw_lang if raw_lang in CEVIRILER else "EN"
         self.dil_var = tk.StringVar(value=self.dil)
         self.motor_hazir = False
         self.ocr_engine = None
@@ -295,11 +547,10 @@ class GeschwindOCRUygulamasi:
         dil_frame = ttk.Frame(ust_frame)
         dil_frame.pack(side=tk.RIGHT)
         ttk.Label(dil_frame, text="🌐").pack(side=tk.LEFT, padx=(0, 4))
-        self.dil_var = tk.StringVar(value="EN")
         self.combo_dil = ttk.Combobox(
             dil_frame,
             textvariable=self.dil_var,
-            values=["TR", "EN", "DE"],
+            values=list(CEVIRILER.keys()),
             state="readonly",
             width=5,
         )
