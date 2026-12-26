@@ -28,7 +28,7 @@ Powered by **RapidOCR (ONNX Runtime)** and **OpenCV**, it runs entirely on your 
 
 ## 📦 Download & Run (Standalone Binaries)
 
-Pre-built standalone releases for **Windows** and **Linux** (requiring zero Python installation) are available on the [Releases](https://github.com) page:
+Pre-built standalone releases for **Windows** and **Linux** (requiring zero Python installation) are available on the [Releases](https://github.com/grosstenv/geschwindOCR/releases) page:
 
 ### Windows
 1. Download `GeschwindOCR-Windows.zip` from the latest release.
