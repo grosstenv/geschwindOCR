@@ -171,6 +171,8 @@ class GeschwindOCRUygulamasi:
         tree_container.grid_rowconfigure(0, weight=1)
         tree_container.grid_columnconfigure(0, weight=1)
         self.tree.bind("<Double-1>", self.hucre_duzenle)
+        self.tree.bind("<Delete>", self.secili_satirlari_sil)
+        self.tree.bind("<Button-3>", self.sutun_sag_tik_menu)
 
         # Alt İlerleme Çubuğu
         alt_frame = ttk.Frame(self.root, padding=(10, 6))
@@ -390,6 +392,56 @@ class GeschwindOCRUygulamasi:
             self.tree.insert("", tk.END, values=list(row))
         self.btn_export.config(state=tk.NORMAL)
         self.log_yaz("[OK] Preview ready. Double-click cells to edit.")
+
+    def secili_satirlari_sil(self, event=None):
+        """Tabloda seçili olan satır(lar)ı Delete tuşuyla siler."""
+        if self.edit_entry:
+            return
+        secili = self.tree.selection()
+        if not secili:
+            return
+        for item in secili:
+            self.tree.delete(item)
+        if not self.tree.get_children():
+            self.btn_export.config(state=tk.DISABLED)
+
+    def sutun_sag_tik_menu(self, event):
+        """Sağ tıklanan sütunu silmek için açılır menü gösterir."""
+        col_id = self.tree.identify_column(event.x)
+        if not col_id:
+            return
+        col_idx = int(col_id.replace("#", "")) - 1
+        sutunlar = list(self.tree["columns"])
+        if len(sutunlar) <= 1 or col_idx < 0 or col_idx >= len(sutunlar):
+            return
+        hedef_sutun = sutunlar[col_idx]
+        menu = tk.Menu(self.root, tearoff=0)
+        menu.add_command(
+            label=f"✕ {hedef_sutun}",
+            command=lambda: self.sutunu_sil(col_idx),
+        )
+        menu.tk_popup(event.x_root, event.y_root)
+
+    def sutunu_sil(self, col_idx):
+        """Belirtilen indeksteki sütunu tablodan tamamen kaldırır."""
+        sutunlar = list(self.tree["columns"])
+        if len(sutunlar) <= 1:
+            return
+        kalan_sutunlar = [c for i, c in enumerate(sutunlar) if i != col_idx]
+        mevcut_satirlar = []
+        for rid in self.tree.get_children():
+            vals = list(self.tree.item(rid, "values"))
+            yeni_vals = [v for i, v in enumerate(vals) if i != col_idx]
+            mevcut_satirlar.append(yeni_vals)
+
+        self.tree.delete(*self.tree.get_children())
+        self.tree["columns"] = kalan_sutunlar
+        for col in kalan_sutunlar:
+            self.tree.heading(col, text=col)
+            genislik = 160 if col != "File_Name" else 140
+            self.tree.column(col, width=genislik, minwidth=80, anchor=tk.W)
+        for row_vals in mevcut_satirlar:
+            self.tree.insert("", tk.END, values=row_vals)
 
     def hucre_duzenle(self, event):
         """Önizleme tablosunda çift tıklanan hücreyi yerinde düzenlemeye açar."""
