@@ -1,6 +1,6 @@
 CEVIRILER = {
     "TR": {
-        "title": "Geschwind OCR v2.0 - Akıllı Belge & Excel Tablo Dönüştürücü",
+        "title": "Geschwind OCR v1.1 - Akıllı Belge & Excel Tablo Dönüştürücü",
         "loading": "OCR Motoru hazırlanıyor, lütfen bekleyin...",
         "ready": "Sistem Hazır (ONNX Motoru Aktif)",
         "settings": "Belge Türü ve Performans Ayarları",
@@ -36,13 +36,13 @@ CEVIRILER = {
         "no_text_msg": "Hiçbir görselden metin çıkarılamadı.",
         "about_title": "Hakkında ve Açık Kaynak Lisansları",
         "about_desc": (
-            "Geschwind OCR v2.0\nBelgeleri, faturaları ve görselleri saniyeler"
+            "Geschwind OCR v1.1\nBelgeleri, faturaları ve görselleri saniyeler"
             " içinde düzenlenebilir Excel tablolarına (.xlsx) dönüştüren hafif"
             " ve hızlı OCR aracı."
         ),
     },
     "EN": {
-        "title": "Geschwind OCR v2.0 - Smart Document & Excel Table Converter",
+        "title": "Geschwind OCR v1.1 - Smart Document & Excel Table Converter",
         "loading": "Initializing OCR Engine, please wait...",
         "ready": "System Ready (ONNX Engine Active)",
         "settings": "Document Type & Performance Settings",
@@ -78,13 +78,13 @@ CEVIRILER = {
         "no_text_msg": "No text could be extracted from the images.",
         "about_title": "About & Open Source Licenses",
         "about_desc": (
-            "Geschwind OCR v2.0\nA lightweight and fast OCR tool that converts"
+            "Geschwind OCR v1.1\nA lightweight and fast OCR tool that converts"
             " documents, receipts, and images into editable Excel spreadsheets"
             " (.xlsx) in seconds."
         ),
     },
     "DE": {
-        "title": "Geschwind OCR v2.0 - Dokument- & Excel-Tabellen-Konverter",
+        "title": "Geschwind OCR v1.1 - Dokument- & Excel-Tabellen-Konverter",
         "loading": "OCR-Engine wird gestartet, bitte warten...",
         "ready": "System Bereit (ONNX-Engine Aktiv)",
         "settings": "Dokumenttyp & Leistungseinstellungen",
@@ -120,13 +120,13 @@ CEVIRILER = {
         "no_text_msg": "Aus den Bildern konnte kein Text extrahiert werden.",
         "about_title": "Über & Open-Source-Lizenzen",
         "about_desc": (
-            "Geschwind OCR v2.0\nEin leichtes und schnelles OCR-Tool, das Dokumente,"
+            "Geschwind OCR v1.1\nEin leichtes und schnelles OCR-Tool, das Dokumente,"
             " Rechnungen und Bilder in Sekundenschnelle in bearbeitbare"
             " Excel-Tabellen (.xlsx) umwandelt."
         ),
     },
     "FR": {
-        "title": "Geschwind OCR v2.0 - Convertisseur Intelligent de Documents & Tableaux Excel",
+        "title": "Geschwind OCR v1.1 - Convertisseur Intelligent de Documents & Tableaux Excel",
         "loading": "Initialisation du moteur OCR, veuillez patienter...",
         "ready": "Système Prêt (Moteur ONNX Actif)",
         "settings": "Type de Document & Paramètres de Performance",
@@ -162,13 +162,13 @@ CEVIRILER = {
         "no_text_msg": "Aucun texte n'a pu être extrait des images.",
         "about_title": "À Propos et Licences Open Source",
         "about_desc": (
-            "Geschwind OCR v2.0\nUn outil OCR léger et rapide qui convertit"
+            "Geschwind OCR v1.1\nUn outil OCR léger et rapide qui convertit"
             " documents, reçus et images en feuilles Excel modifiables"
             " (.xlsx) en quelques secondes."
         ),
     },
     "ES": {
-        "title": "Geschwind OCR v2.0 - Conversor Inteligente de Documentos y Tablas Excel",
+        "title": "Geschwind OCR v1.1 - Conversor Inteligente de Documentos y Tablas Excel",
         "loading": "Iniciando motor OCR, por favor espere...",
         "ready": "Sistema Listo (Motor ONNX Activo)",
         "settings": "Tipo de Documento y Configuración de Rendimiento",
@@ -204,13 +204,13 @@ CEVIRILER = {
         "no_text_msg": "No se pudo extraer texto de las imágenes.",
         "about_title": "Acerca de y Licencias de Código Abierto",
         "about_desc": (
-            "Geschwind OCR v2.0\nUna herramienta OCR ligera y rápida que convierte"
+            "Geschwind OCR v1.1\nUna herramienta OCR ligera y rápida que convierte"
             " documentos, recibos e imágenes en hojas de cálculo Excel editables"
             " (.xlsx) en segundos."
         ),
     },
     "IT": {
-        "title": "Geschwind OCR v2.0 - Convertitore Intelligente di Documenti e Tabelle Excel",
+        "title": "Geschwind OCR v1.1 - Convertitore Intelligente di Documenti e Tabelle Excel",
         "loading": "Inizializzazione motore OCR, attendere prego...",
         "ready": "Sistema Pronto (Motore ONNX Attivo)",
         "settings": "Tipo di Documento e Impostazioni Prestazioni",
@@ -246,13 +246,13 @@ CEVIRILER = {
         "no_text_msg": "Impossibile estrarre testo dalle immagini.",
         "about_title": "Informazioni e Licenze Open Source",
         "about_desc": (
-            "Geschwind OCR v2.0\nUno strumento OCR leggero e veloce che converte"
+            "Geschwind OCR v1.1\nUno strumento OCR leggero e veloce che converte"
             " documenti, ricevute e immagini in fogli Excel modificabili"
             " (.xlsx) in pochi secondi."
         ),
     },
     "NL": {
-        "title": "Geschwind OCR v2.0 - Slimme Document- & Excel-Tabelconverter",
+        "title": "Geschwind OCR v1.1 - Slimme Document- & Excel-Tabelconverter",
         "loading": "OCR-engine wordt gestart, even geduld...",
         "ready": "Systeem Gereed (ONNX-engine Actief)",
         "settings": "Documenttype & Prestatie-instellingen",
@@ -288,13 +288,13 @@ CEVIRILER = {
         "no_text_msg": "Er kon geen tekst uit de afbeeldingen worden gehaald.",
         "about_title": "Over & Open Source-licenties",
         "about_desc": (
-            "Geschwind OCR v2.0\nEen lichte en snelle OCR-tool die documenten,"
+            "Geschwind OCR v1.1\nEen lichte en snelle OCR-tool die documenten,"
             " bonnen en afbeeldingen binnen enkele seconden omzet in bewerkbare"
             " Excel-spreadsheets (.xlsx)."
         ),
     },
     "PT": {
-        "title": "Geschwind OCR v2.0 - Conversor Inteligente de Documentos e Tabelas Excel",
+        "title": "Geschwind OCR v1.1 - Conversor Inteligente de Documentos e Tabelas Excel",
         "loading": "Inicializando motor OCR, aguarde...",
         "ready": "Sistema Pronto (Motor ONNX Ativo)",
         "settings": "Tipo de Documento e Configurações de Desempenho",
@@ -330,13 +330,13 @@ CEVIRILER = {
         "no_text_msg": "Nenhum texto pôde ser extraído das imagens.",
         "about_title": "Sobre e Licenças de Código Aberto",
         "about_desc": (
-            "Geschwind OCR v2.0\nUma ferramenta OCR leve e rápida que converte"
+            "Geschwind OCR v1.1\nUma ferramenta OCR leve e rápida que converte"
             " documentos, recibos e imagens em planilhas Excel editáveis"
             " (.xlsx) em segundos."
         ),
     },
     "PL": {
-        "title": "Geschwind OCR v2.0 - Inteligentny Konwerter Dokumentów i Tabel Excel",
+        "title": "Geschwind OCR v1.1 - Inteligentny Konwerter Dokumentów i Tabel Excel",
         "loading": "Inicjalizacja silnika OCR, proszę czekać...",
         "ready": "System Gotowy (Silnik ONNX Aktywny)",
         "settings": "Typ Dokumentu i Ustawienia Wydajności",
@@ -372,7 +372,7 @@ CEVIRILER = {
         "no_text_msg": "Nie udało się wyodrębnić tekstu z obrazów.",
         "about_title": "O Programie i Licencje Open Source",
         "about_desc": (
-            "Geschwind OCR v2.0\nLekkie i szybkie narzędzie OCR, które zamienia"
+            "Geschwind OCR v1.1\nLekkie i szybkie narzędzie OCR, które zamienia"
             " dokumenty, paragony i obrazy w edytowalne arkusze Excel"
             " (.xlsx) w kilka sekund."
         ),
