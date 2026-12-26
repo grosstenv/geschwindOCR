@@ -331,6 +331,7 @@ class GeschwindOCRApp:
                         result.txts,
                         result.scores,
                         template_idx=tpl_idx,
+                        col_names=self.t("cols"),
                     )
                     all_rows.extend(extracted_rows)
                     self.root.after(
@@ -361,7 +362,8 @@ class GeschwindOCRApp:
         self.tree["columns"] = columns
         for col in columns:
             self.tree.heading(col, text=col)
-            width = 240 if col in ("Extracted_Text", "Description") else 140
+            wide_cols = {self.t("cols")["text"], self.t("cols")["desc"]}
+            width = 240 if col in wide_cols else 140
             self.tree.column(col, width=width, minwidth=80, anchor=tk.W)
         for _, row in self.active_df.iterrows():
             self.tree.insert("", tk.END, values=list(row))
@@ -409,7 +411,8 @@ class GeschwindOCRApp:
         self.tree["columns"] = remaining_cols
         for col in remaining_cols:
             self.tree.heading(col, text=col)
-            width = 240 if col in ("Extracted_Text", "Description") else 140
+            wide_cols = {self.t("cols")["text"], self.t("cols")["desc"]}
+            width = 240 if col in wide_cols else 140
             self.tree.column(col, width=width, minwidth=80, anchor=tk.W)
         for row_vals in current_rows:
             self.tree.insert("", tk.END, values=row_vals)

@@ -100,16 +100,23 @@ def _cluster_lines(boxes, txts, scores):
     return merged_lines
 
 
-def boxes_to_table(file_name, boxes, txts, scores, template_idx=0):
+DEFAULT_COLS = {
+    "file": "File_Name", "col": "Column", "line": "Line_No",
+    "text": "Extracted_Text", "conf": "Confidence",
+    "desc": "Description", "det": "Details", "amt": "Amount",
+}
+
+def boxes_to_table(file_name, boxes, txts, scores, template_idx=0, col_names=None):
+    c = col_names or DEFAULT_COLS
     merged_lines = _cluster_lines(boxes, txts, scores)
 
     if template_idx in (1, 4):
         return [
             {
-                "File_Name": file_name,
-                "Line_No": line_no,
-                "Extracted_Text": " ".join(item["text"] for item in line),
-                "Confidence": round(sum(item["score"] for item in line) / len(line), 4),
+                c["file"]: file_name,
+                c["line"]: line_no,
+                c["text"]: " ".join(item["text"] for item in line),
+                c["conf"]: round(sum(item["score"] for item in line) / len(line), 4),
             }
             for line_no, line in enumerate(merged_lines, start=1)
         ]
@@ -118,15 +125,15 @@ def boxes_to_table(file_name, boxes, txts, scores, template_idx=0):
         rows = []
         for line in merged_lines:
             if len(line) == 1:
-                rows.append({"File_Name": file_name, "Description": line[0]["text"], "Details": "", "Amount": ""})
+                rows.append({c["file"]: file_name, c["desc"]: line[0]["text"], c["det"]: "", c["amt"]: ""})
             elif len(line) == 2:
-                rows.append({"File_Name": file_name, "Description": line[0]["text"], "Details": "", "Amount": line[1]["text"]})
+                rows.append({c["file"]: file_name, c["desc"]: line[0]["text"], c["det"]: "", c["amt"]: line[1]["text"]})
             else:
                 rows.append({
-                    "File_Name": file_name,
-                    "Description": line[0]["text"],
-                    "Details": " | ".join(x["text"] for x in line[1:-1]),
-                    "Amount": line[-1]["text"],
+                    c["file"]: file_name,
+                    c["desc"]: line[0]["text"],
+                    c["det"]: " | ".join(x["text"] for x in line[1:-1]),
+                    c["amt"]: line[-1]["text"],
                 })
         return rows
 
@@ -142,10 +149,10 @@ def boxes_to_table(file_name, boxes, txts, scores, template_idx=0):
     for line in merged_lines:
         row_dict = {"File_Name": file_name}
         for i in range(len(col_centers)):
-            row_dict[f"Column_{i+1}"] = ""
+            row_dict[f"{c['col']}_{i+1}"] = ""
         for item in line:
             nearest_idx = int(np.argmin([abs(item["x_min"] - cx) for cx in col_centers]))
-            key = f"Column_{nearest_idx+1}"
+            key = f"{c['col']}_{nearest_idx+1}"
             row_dict[key] = (row_dict[key] + " | " + item["text"]) if row_dict[key] else item["text"]
         table_rows.append(row_dict)
     return table_rows

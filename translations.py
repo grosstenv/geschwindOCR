@@ -1,5 +1,6 @@
 TRANSLATIONS = {
     "TR": {
+        "cols": {"file": "Dosya_Adi", "col": "Sutun", "line": "Satir_No", "text": "Okunan_Metin", "conf": "Guven_Skoru", "desc": "Urun_Aciklama", "det": "Detay", "amt": "Tutar"},
         "title": "Geschwind OCR v1.1 - Akıllı Belge & Excel Tablo Dönüştürücü",
         "loading": "OCR Motoru hazırlanıyor, lütfen bekleyin...",
         "ready": "Sistem Hazır (ONNX Motoru Aktif)",
@@ -38,6 +39,7 @@ TRANSLATIONS = {
         "about_desc": "Geschwind OCR v1.1\nBelgeleri, faturaları ve görselleri saniyeler içinde düzenlenebilir Excel tablolarına (.xlsx) dönüştüren hafif ve hızlı OCR aracı.",
     },
     "EN": {
+        "cols": {"file": "File_Name", "col": "Column", "line": "Line_No", "text": "Extracted_Text", "conf": "Confidence", "desc": "Description", "det": "Details", "amt": "Amount"},
         "title": "Geschwind OCR v1.1 - Smart Document & Excel Table Converter",
         "loading": "Initializing OCR Engine, please wait...",
         "ready": "System Ready (ONNX Engine Active)",
@@ -76,6 +78,7 @@ TRANSLATIONS = {
         "about_desc": "Geschwind OCR v1.1\nA lightweight and fast OCR tool that converts documents, receipts, and images into editable Excel spreadsheets (.xlsx) in seconds.",
     },
     "DE": {
+        "cols": {"file": "Dateiname", "col": "Spalte", "line": "Zeile_Nr", "text": "Erkannter_Text", "conf": "Konfidenz", "desc": "Beschreibung", "det": "Details", "amt": "Betrag"},
         "title": "Geschwind OCR v1.1 - Dokument- & Excel-Tabellen-Konverter",
         "loading": "OCR-Engine wird gestartet, bitte warten...",
         "ready": "System Bereit (ONNX-Engine Aktiv)",
@@ -114,6 +117,7 @@ TRANSLATIONS = {
         "about_desc": "Geschwind OCR v1.1\nEin leichtes und schnelles OCR-Tool, das Dokumente, Rechnungen und Bilder in Sekundenschnelle in bearbeitbare Excel-Tabellen (.xlsx) umwandelt.",
     },
     "FR": {
+        "cols": {"file": "Nom_Fichier", "col": "Colonne", "line": "Ligne_No", "text": "Texte_Extrait", "conf": "Confiance", "desc": "Description", "det": "Details", "amt": "Montant"},
         "title": "Geschwind OCR v1.1 - Convertisseur Intelligent de Documents & Tableaux Excel",
         "loading": "Initialisation du moteur OCR, veuillez patienter...",
         "ready": "Système Prêt (Moteur ONNX Actif)",
@@ -152,6 +156,7 @@ TRANSLATIONS = {
         "about_desc": "Geschwind OCR v1.1\nUn outil OCR léger et rapide qui convertit documents, reçus et images en feuilles Excel modifiables (.xlsx) en quelques secondes.",
     },
     "ES": {
+        "cols": {"file": "Nombre_Archivo", "col": "Columna", "line": "Linea_No", "text": "Texto_Extraido", "conf": "Confianza", "desc": "Descripcion", "det": "Detalles", "amt": "Importe"},
         "title": "Geschwind OCR v1.1 - Conversor Inteligente de Documentos y Tablas Excel",
         "loading": "Iniciando motor OCR, por favor espere...",
         "ready": "Sistema Listo (Motor ONNX Activo)",
@@ -190,6 +195,7 @@ TRANSLATIONS = {
         "about_desc": "Geschwind OCR v1.1\nUna herramienta OCR ligera y rápida que convierte documentos, recibos e imágenes en hojas de cálculo Excel editables (.xlsx) en segundos.",
     },
     "IT": {
+        "cols": {"file": "Nome_File", "col": "Colonna", "line": "Riga_No", "text": "Testo_Estratto", "conf": "Affidabilita", "desc": "Descrizione", "det": "Dettagli", "amt": "Importo"},
         "title": "Geschwind OCR v1.1 - Convertitore Intelligente di Documenti e Tabelle Excel",
         "loading": "Inizializzazione motore OCR, attendere prego...",
         "ready": "Sistema Pronto (Motore ONNX Attivo)",
@@ -228,6 +234,7 @@ TRANSLATIONS = {
         "about_desc": "Geschwind OCR v1.1\nUno strumento OCR leggero e veloce che converte documenti, ricevute e immagini in fogli Excel modificabili (.xlsx) in pochi secondi.",
     },
     "NL": {
+        "cols": {"file": "Bestandsnaam", "col": "Kolom", "line": "Regel_Nr", "text": "Herkende_Tekst", "conf": "Betrouwbaarheid", "desc": "Omschrijving", "det": "Details", "amt": "Bedrag"},
         "title": "Geschwind OCR v1.1 - Slimme Document- & Excel-Tabelconverter",
         "loading": "OCR-engine wordt gestart, even geduld...",
         "ready": "Systeem Gereed (ONNX-engine Actief)",
@@ -266,6 +273,7 @@ TRANSLATIONS = {
         "about_desc": "Geschwind OCR v1.1\nEen lichte en snelle OCR-tool die documenten, bonnen en afbeeldingen binnen enkele seconden omzet in bewerkbare Excel-spreadsheets (.xlsx).",
     },
     "PT": {
+        "cols": {"file": "Nome_Arquivo", "col": "Coluna", "line": "Linha_No", "text": "Texto_Extraido", "conf": "Confianca", "desc": "Descricao", "det": "Detalhes", "amt": "Valor"},
         "title": "Geschwind OCR v1.1 - Conversor Inteligente de Documentos e Tabelas Excel",
         "loading": "Inicializando motor OCR, aguarde...",
         "ready": "Sistema Pronto (Motor ONNX Ativo)",
@@ -304,6 +312,7 @@ TRANSLATIONS = {
         "about_desc": "Geschwind OCR v1.1\nUma ferramenta OCR leve e rápida que converte documentos, recibos e imagens em planilhas Excel editáveis (.xlsx) em segundos.",
     },
     "PL": {
+        "cols": {"file": "Nazwa_Pliku", "col": "Kolumna", "line": "Wiersz_Nr", "text": "Wyodrebniony_Tekst", "conf": "Pewnosc", "desc": "Opis", "det": "Szczegoly", "amt": "Kwota"},
         "title": "Geschwind OCR v1.1 - Inteligentny Konwerter Dokumentów i Tabel Excel",
         "loading": "Inicjalizacja silnika OCR, proszę czekać...",
         "ready": "System Gotowy (Silnik ONNX Aktywny)",
