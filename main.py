@@ -1,5 +1,7 @@
 import os
 import threading
+import locale
+
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 import cv2
@@ -263,7 +265,9 @@ def kutulari_tabloya_donustur(dosya_adi, boxes, txts, scores):
 class GeschwindOCRUygulamasi:
     def __init__(self, root):
         self.root = root
-        self.dil = "EN"
+        self.dil = locale.getlocale()[0][:2] if locale.getlocale()[0] else os.environ.get("LANG", "")[:2]
+        self.dil = self.dil if self.dil in CEVIRILER else "EN"
+        self.dil_var = tk.StringVar(value=self.dil)
         self.motor_hazir = False
         self.ocr_engine = None
         self.secili_dosyalar = []
