@@ -1,15 +1,15 @@
-CEVIRILER = {
+TRANSLATIONS = {
     "TR": {
         "title": "Geschwind OCR v1.1 - Akıllı Belge & Excel Tablo Dönüştürücü",
         "loading": "OCR Motoru hazırlanıyor, lütfen bekleyin...",
         "ready": "Sistem Hazır (ONNX Motoru Aktif)",
-        "settings": "Belge Türü ve Performans Ayarları",
-        "doc_type": "Belge Türü:",
+        "settings": "Belge Şablonu ve Performans Ayarları",
+        "doc_type": "Belge Şablonu:",
         "doc_options": [
             "Excel Tablosu (Yan Yana Sütunlu Tablo)",
-            "Genel Belge / Serbest Metin (Liste)",
-            "Fatura / Fiş (Düşük Kontrast + Tablo)",
-            "Kimlik / Kart / Küçük Yazılar",
+            "Genel Belge / Serbest Metin (Satır Listesi)",
+            "Fatura / Fiş (Kontrast + Ürün & Tutar Tablosu)",
+            "Kimlik / Kart / Küçük Yazılar (2x Büyütme)",
             "Kitap / Makale / Ekran Görüntüsü",
         ],
         "perf_mode": "Performans Modu:",
@@ -26,7 +26,7 @@ CEVIRILER = {
         "btn_start": "1. OCR Başlat (Önizle)",
         "btn_export": "2. Excel'e Kaydet (.xlsx)",
         "list_title": "Seçili Dosyalar",
-        "preview_title": "Canlı Tablo Önizleme (Düzenlemek için hücreye çift tıklayın)",
+        "preview_title": "Canlı Tablo Önizleme (Düzenlemek için çift tıklayın, satır için Delete, sütun için sağ tık)",
         "log_title": "İşlem Günlüğü",
         "save_title": "Excel Tablosunu Nereye Kaydedelim?",
         "warn_no_file": "Lütfen önce en az bir görsel seçin.",
@@ -35,23 +35,19 @@ CEVIRILER = {
         "done_msg": "Excel tablosu kurumsal formatta başarıyla kaydedildi!",
         "no_text_msg": "Hiçbir görselden metin çıkarılamadı.",
         "about_title": "Hakkında ve Açık Kaynak Lisansları",
-        "about_desc": (
-            "Geschwind OCR v1.1\nBelgeleri, faturaları ve görselleri saniyeler"
-            " içinde düzenlenebilir Excel tablolarına (.xlsx) dönüştüren hafif"
-            " ve hızlı OCR aracı."
-        ),
+        "about_desc": "Geschwind OCR v1.1\nBelgeleri, faturaları ve görselleri saniyeler içinde düzenlenebilir Excel tablolarına (.xlsx) dönüştüren hafif ve hızlı OCR aracı.",
     },
     "EN": {
         "title": "Geschwind OCR v1.1 - Smart Document & Excel Table Converter",
         "loading": "Initializing OCR Engine, please wait...",
         "ready": "System Ready (ONNX Engine Active)",
-        "settings": "Document Type & Performance Settings",
-        "doc_type": "Document Type:",
+        "settings": "Document Template & Performance Settings",
+        "doc_type": "Document Template:",
         "doc_options": [
             "Excel Table (Multi-Column Grid)",
-            "General Document / Plain Text (List)",
-            "Invoice / Receipt (Contrast Boost + Table)",
-            "ID Card / Small Text",
+            "General Document / Plain Text (Line List)",
+            "Invoice / Receipt (Contrast Boost + Item/Amount Table)",
+            "ID Card / Small Text (2x Upscale + Sharpen)",
             "Book / Article / Screenshot",
         ],
         "perf_mode": "Performance Mode:",
@@ -68,7 +64,7 @@ CEVIRILER = {
         "btn_start": "1. Run OCR (Preview)",
         "btn_export": "2. Export to Excel (.xlsx)",
         "list_title": "Selected Files",
-        "preview_title": "Live Table Preview (Double-click any cell to edit)",
+        "preview_title": "Live Table Preview (Double-click to edit, Delete for row, Right-click for column)",
         "log_title": "Process Log",
         "save_title": "Save Excel Table As",
         "warn_no_file": "Please select at least one image first.",
@@ -77,23 +73,19 @@ CEVIRILER = {
         "done_msg": "Excel spreadsheet successfully exported!",
         "no_text_msg": "No text could be extracted from the images.",
         "about_title": "About & Open Source Licenses",
-        "about_desc": (
-            "Geschwind OCR v1.1\nA lightweight and fast OCR tool that converts"
-            " documents, receipts, and images into editable Excel spreadsheets"
-            " (.xlsx) in seconds."
-        ),
+        "about_desc": "Geschwind OCR v1.1\nA lightweight and fast OCR tool that converts documents, receipts, and images into editable Excel spreadsheets (.xlsx) in seconds.",
     },
     "DE": {
         "title": "Geschwind OCR v1.1 - Dokument- & Excel-Tabellen-Konverter",
         "loading": "OCR-Engine wird gestartet, bitte warten...",
         "ready": "System Bereit (ONNX-Engine Aktiv)",
-        "settings": "Dokumenttyp & Leistungseinstellungen",
-        "doc_type": "Dokumenttyp:",
+        "settings": "Dokumentvorlage & Leistungseinstellungen",
+        "doc_type": "Dokumentvorlage:",
         "doc_options": [
             "Excel-Tabelle (Mehrspaltige Tabelle)",
-            "Allgemeines Dokument / Freitext (Liste)",
-            "Rechnung / Beleg (Kontrast + Tabelle)",
-            "Ausweis / Karte / Kleiner Text",
+            "Allgemeines Dokument / Freitext (Zeilenliste)",
+            "Rechnung / Beleg (Kontrast + Artikel/Betrag)",
+            "Ausweis / Karte / Kleiner Text (2x Skalierung)",
             "Buch / Artikel / Screenshot",
         ],
         "perf_mode": "Leistungsmodus:",
@@ -110,7 +102,7 @@ CEVIRILER = {
         "btn_start": "1. OCR starten (Vorschau)",
         "btn_export": "2. Nach Excel exportieren",
         "list_title": "Ausgewählte Dateien",
-        "preview_title": "Tabellenvorschau (Doppelklick auf Zelle zum Bearbeiten)",
+        "preview_title": "Tabellenvorschau (Doppelklick zum Bearbeiten, Entf für Zeile, Rechtsklick für Spalte)",
         "log_title": "Protokoll",
         "save_title": "Excel-Tabelle speichern unter",
         "warn_no_file": "Bitte wählen Sie zuerst mindestens ein Bild aus.",
@@ -119,23 +111,19 @@ CEVIRILER = {
         "done_msg": "Excel-Tabelle erfolgreich erstellt!",
         "no_text_msg": "Aus den Bildern konnte kein Text extrahiert werden.",
         "about_title": "Über & Open-Source-Lizenzen",
-        "about_desc": (
-            "Geschwind OCR v1.1\nEin leichtes und schnelles OCR-Tool, das Dokumente,"
-            " Rechnungen und Bilder in Sekundenschnelle in bearbeitbare"
-            " Excel-Tabellen (.xlsx) umwandelt."
-        ),
+        "about_desc": "Geschwind OCR v1.1\nEin leichtes und schnelles OCR-Tool, das Dokumente, Rechnungen und Bilder in Sekundenschnelle in bearbeitbare Excel-Tabellen (.xlsx) umwandelt.",
     },
     "FR": {
         "title": "Geschwind OCR v1.1 - Convertisseur Intelligent de Documents & Tableaux Excel",
         "loading": "Initialisation du moteur OCR, veuillez patienter...",
         "ready": "Système Prêt (Moteur ONNX Actif)",
-        "settings": "Type de Document & Paramètres de Performance",
-        "doc_type": "Type de document :",
+        "settings": "Modèle de Document & Paramètres de Performance",
+        "doc_type": "Modèle de document :",
         "doc_options": [
             "Tableau Excel (Grille Multi-Colonnes)",
             "Document Général / Texte Brut (Liste)",
-            "Facture / Reçu (Contraste + Tableau)",
-            "Carte d'Identité / Petit Texte",
+            "Facture / Reçu (Contraste + Articles/Montants)",
+            "Carte d'Identité / Petit Texte (Zoom 2x)",
             "Livre / Article / Capture d'écran",
         ],
         "perf_mode": "Mode de performance :",
@@ -152,7 +140,7 @@ CEVIRILER = {
         "btn_start": "1. Lancer OCR (Aperçu)",
         "btn_export": "2. Exporter vers Excel (.xlsx)",
         "list_title": "Fichiers Sélectionnés",
-        "preview_title": "Aperçu du Tableau (Double-cliquez sur une cellule pour modifier)",
+        "preview_title": "Aperçu du Tableau (Double-clic pour éditer, Suppr pour ligne, Clic droit pour colonne)",
         "log_title": "Journal de Traitement",
         "save_title": "Enregistrer le Tableau Excel Sous",
         "warn_no_file": "Veuillez d'abord sélectionner au moins une image.",
@@ -161,23 +149,19 @@ CEVIRILER = {
         "done_msg": "Feuille de calcul Excel exportée avec succès !",
         "no_text_msg": "Aucun texte n'a pu être extrait des images.",
         "about_title": "À Propos et Licences Open Source",
-        "about_desc": (
-            "Geschwind OCR v1.1\nUn outil OCR léger et rapide qui convertit"
-            " documents, reçus et images en feuilles Excel modifiables"
-            " (.xlsx) en quelques secondes."
-        ),
+        "about_desc": "Geschwind OCR v1.1\nUn outil OCR léger et rapide qui convertit documents, reçus et images en feuilles Excel modifiables (.xlsx) en quelques secondes.",
     },
     "ES": {
         "title": "Geschwind OCR v1.1 - Conversor Inteligente de Documentos y Tablas Excel",
         "loading": "Iniciando motor OCR, por favor espere...",
         "ready": "Sistema Listo (Motor ONNX Activo)",
-        "settings": "Tipo de Documento y Configuración de Rendimiento",
-        "doc_type": "Tipo de documento:",
+        "settings": "Plantilla de Documento y Rendimiento",
+        "doc_type": "Plantilla de documento:",
         "doc_options": [
             "Tabla Excel (Cuadrícula Multicolumna)",
             "Documento General / Texto Plano (Lista)",
-            "Factura / Recibo (Contraste + Tabla)",
-            "DNI / Tarjeta / Texto Pequeño",
+            "Factura / Recibo (Contraste + Conceptos/Importes)",
+            "DNI / Tarjeta / Texto Pequeño (Ampliación 2x)",
             "Libro / Artículo / Captura de Pantalla",
         ],
         "perf_mode": "Modo de rendimiento:",
@@ -194,7 +178,7 @@ CEVIRILER = {
         "btn_start": "1. Iniciar OCR (Vista Previa)",
         "btn_export": "2. Exportar a Excel (.xlsx)",
         "list_title": "Archivos Seleccionados",
-        "preview_title": "Vista Previa de Tabla (Doble clic en celda para editar)",
+        "preview_title": "Vista Previa (Doble clic para editar, Supr para fila, Clic derecho para columna)",
         "log_title": "Registro de Proceso",
         "save_title": "Guardar Tabla Excel Como",
         "warn_no_file": "Por favor, seleccione primero al menos una imagen.",
@@ -203,23 +187,19 @@ CEVIRILER = {
         "done_msg": "¡Hoja de cálculo Excel exportada con éxito!",
         "no_text_msg": "No se pudo extraer texto de las imágenes.",
         "about_title": "Acerca de y Licencias de Código Abierto",
-        "about_desc": (
-            "Geschwind OCR v1.1\nUna herramienta OCR ligera y rápida que convierte"
-            " documentos, recibos e imágenes en hojas de cálculo Excel editables"
-            " (.xlsx) en segundos."
-        ),
+        "about_desc": "Geschwind OCR v1.1\nUna herramienta OCR ligera y rápida que convierte documentos, recibos e imágenes en hojas de cálculo Excel editables (.xlsx) en segundos.",
     },
     "IT": {
         "title": "Geschwind OCR v1.1 - Convertitore Intelligente di Documenti e Tabelle Excel",
         "loading": "Inizializzazione motore OCR, attendere prego...",
         "ready": "Sistema Pronto (Motore ONNX Attivo)",
-        "settings": "Tipo di Documento e Impostazioni Prestazioni",
-        "doc_type": "Tipo di documento:",
+        "settings": "Modello Documento e Impostazioni Prestazioni",
+        "doc_type": "Modello documento:",
         "doc_options": [
             "Tabella Excel (Griglia Multicolonna)",
             "Documento Generale / Testo Semplice (Elenco)",
-            "Fattura / Scontrino (Contrasto + Tabella)",
-            "Carta d'Identità / Testo Piccolo",
+            "Fattura / Scontrino (Contrasto + Voci/Importi)",
+            "Carta d'Identità / Testo Piccolo (Ingrandimento 2x)",
             "Libro / Articolo / Schermata",
         ],
         "perf_mode": "Modalità prestazioni:",
@@ -236,7 +216,7 @@ CEVIRILER = {
         "btn_start": "1. Avvia OCR (Anteprima)",
         "btn_export": "2. Esporta in Excel (.xlsx)",
         "list_title": "File Selezionati",
-        "preview_title": "Anteprima Tabella (Doppio clic sulla cella per modificare)",
+        "preview_title": "Anteprima Tabella (Doppio clic per modificare, Canc per riga, Tasto destro per colonna)",
         "log_title": "Registro Operazioni",
         "save_title": "Salva Tabella Excel Come",
         "warn_no_file": "Seleziona prima almeno un'immagine.",
@@ -245,23 +225,19 @@ CEVIRILER = {
         "done_msg": "Foglio di calcolo Excel esportato con successo!",
         "no_text_msg": "Impossibile estrarre testo dalle immagini.",
         "about_title": "Informazioni e Licenze Open Source",
-        "about_desc": (
-            "Geschwind OCR v1.1\nUno strumento OCR leggero e veloce che converte"
-            " documenti, ricevute e immagini in fogli Excel modificabili"
-            " (.xlsx) in pochi secondi."
-        ),
+        "about_desc": "Geschwind OCR v1.1\nUno strumento OCR leggero e veloce che converte documenti, ricevute e immagini in fogli Excel modificabili (.xlsx) in pochi secondi.",
     },
     "NL": {
         "title": "Geschwind OCR v1.1 - Slimme Document- & Excel-Tabelconverter",
         "loading": "OCR-engine wordt gestart, even geduld...",
         "ready": "Systeem Gereed (ONNX-engine Actief)",
-        "settings": "Documenttype & Prestatie-instellingen",
-        "doc_type": "Documenttype:",
+        "settings": "Documentsjabloon & Prestatie-instellingen",
+        "doc_type": "Documentsjabloon:",
         "doc_options": [
             "Excel-tabel (Raster met Meerdere Kolommen)",
             "Algemeen Document / Platte Tekst (Lijst)",
-            "Factuur / Bon (Contrast + Tabel)",
-            "ID-kaart / Kleine Tekst",
+            "Factuur / Bon (Contrast + Regels/Bedragen)",
+            "ID-kaart / Kleine Tekst (2x Vergroten)",
             "Boek / Artikel / Schermafbeelding",
         ],
         "perf_mode": "Prestatiemodus:",
@@ -278,7 +254,7 @@ CEVIRILER = {
         "btn_start": "1. OCR Starten (Voorbeeld)",
         "btn_export": "2. Exporteren naar Excel (.xlsx)",
         "list_title": "Geselecteerde Bestanden",
-        "preview_title": "Tabelvoorbeeld (Dubbelklik op een cel om te bewerken)",
+        "preview_title": "Tabelvoorbeeld (Dubbelklik om te bewerken, Delete voor rij, Rechtsklik voor kolom)",
         "log_title": "Proceslogboek",
         "save_title": "Excel-tabel Opslaan Als",
         "warn_no_file": "Selecteer eerst minstens één afbeelding.",
@@ -287,23 +263,19 @@ CEVIRILER = {
         "done_msg": "Excel-werkblad succesvol geëxporteerd!",
         "no_text_msg": "Er kon geen tekst uit de afbeeldingen worden gehaald.",
         "about_title": "Over & Open Source-licenties",
-        "about_desc": (
-            "Geschwind OCR v1.1\nEen lichte en snelle OCR-tool die documenten,"
-            " bonnen en afbeeldingen binnen enkele seconden omzet in bewerkbare"
-            " Excel-spreadsheets (.xlsx)."
-        ),
+        "about_desc": "Geschwind OCR v1.1\nEen lichte en snelle OCR-tool die documenten, bonnen en afbeeldingen binnen enkele seconden omzet in bewerkbare Excel-spreadsheets (.xlsx).",
     },
     "PT": {
         "title": "Geschwind OCR v1.1 - Conversor Inteligente de Documentos e Tabelas Excel",
         "loading": "Inicializando motor OCR, aguarde...",
         "ready": "Sistema Pronto (Motor ONNX Ativo)",
-        "settings": "Tipo de Documento e Configurações de Desempenho",
-        "doc_type": "Tipo de documento:",
+        "settings": "Modelo de Documento e Desempenho",
+        "doc_type": "Modelo de documento:",
         "doc_options": [
             "Tabela Excel (Grade Multicoluna)",
             "Documento Geral / Texto Simples (Lista)",
-            "Fatura / Recibo (Contraste + Tabela)",
-            "Cartão de Identidade / Texto Pequeno",
+            "Fatura / Recibo (Contraste + Itens/Valores)",
+            "Cartão de Identidade / Texto Pequeno (Ampliação 2x)",
             "Livro / Artigo / Captura de Tela",
         ],
         "perf_mode": "Modo de desempenho:",
@@ -320,7 +292,7 @@ CEVIRILER = {
         "btn_start": "1. Iniciar OCR (Pré-visualizar)",
         "btn_export": "2. Exportar para Excel (.xlsx)",
         "list_title": "Arquivos Selecionados",
-        "preview_title": "Pré-visualização da Tabela (Clique duas vezes na célula para editar)",
+        "preview_title": "Pré-visualização (Duplo clique para editar, Delete para linha, Botão direito para coluna)",
         "log_title": "Registro de Processo",
         "save_title": "Salvar Tabela Excel Como",
         "warn_no_file": "Por favor, selecione pelo menos uma imagem primeiro.",
@@ -329,23 +301,19 @@ CEVIRILER = {
         "done_msg": "Planilha Excel exportada com sucesso!",
         "no_text_msg": "Nenhum texto pôde ser extraído das imagens.",
         "about_title": "Sobre e Licenças de Código Aberto",
-        "about_desc": (
-            "Geschwind OCR v1.1\nUma ferramenta OCR leve e rápida que converte"
-            " documentos, recibos e imagens em planilhas Excel editáveis"
-            " (.xlsx) em segundos."
-        ),
+        "about_desc": "Geschwind OCR v1.1\nUma ferramenta OCR leve e rápida que converte documentos, recibos e imagens em planilhas Excel editáveis (.xlsx) em segundos.",
     },
     "PL": {
         "title": "Geschwind OCR v1.1 - Inteligentny Konwerter Dokumentów i Tabel Excel",
         "loading": "Inicjalizacja silnika OCR, proszę czekać...",
         "ready": "System Gotowy (Silnik ONNX Aktywny)",
-        "settings": "Typ Dokumentu i Ustawienia Wydajności",
-        "doc_type": "Typ dokumentu:",
+        "settings": "Szablon Dokumentu i Wydajność",
+        "doc_type": "Szablon dokumentu:",
         "doc_options": [
             "Tabela Excel (Siatka Wielokolumnowa)",
             "Dokument Ogólny / Zwykły Tekst (Lista)",
-            "Faktura / Paragon (Kontrast + Tabela)",
-            "Dowód / Karta / Mały Tekst",
+            "Faktura / Paragon (Kontrast + Pozycje/Kwoty)",
+            "Dowód / Karta / Mały Tekst (Powiększenie 2x)",
             "Książka / Artykuł / Zrzut Ekranu",
         ],
         "perf_mode": "Tryb wydajności:",
@@ -362,7 +330,7 @@ CEVIRILER = {
         "btn_start": "1. Uruchom OCR (Podgląd)",
         "btn_export": "2. Eksportuj do Excela (.xlsx)",
         "list_title": "Wybrane Pliki",
-        "preview_title": "Podgląd Tabeli (Kliknij dwukrotnie komórkę, aby edytować)",
+        "preview_title": "Podgląd Tabeli (Podwójne kliknięcie edytuje, Delete usuwa wiersz, Prawy przycisk kolumnę)",
         "log_title": "Dziennik Operacji",
         "save_title": "Zapisz Tabelę Excel Jako",
         "warn_no_file": "Najpierw wybierz co najmniej jeden obraz.",
@@ -371,16 +339,11 @@ CEVIRILER = {
         "done_msg": "Arkusz Excel został pomyślnie wyeksportowany!",
         "no_text_msg": "Nie udało się wyodrębnić tekstu z obrazów.",
         "about_title": "O Programie i Licencje Open Source",
-        "about_desc": (
-            "Geschwind OCR v1.1\nLekkie i szybkie narzędzie OCR, które zamienia"
-            " dokumenty, paragony i obrazy w edytowalne arkusze Excel"
-            " (.xlsx) w kilka sekund."
-        ),
+        "about_desc": "Geschwind OCR v1.1\nLekkie i szybkie narzędzie OCR, które zamienia dokumenty, paragony i obrazy w edytowalne arkusze Excel (.xlsx) w kilka sekund.",
     },
 }
 
-LISANS_METNI = """Kullanılan Açık Kaynak Kütüphaneler / Third-Party Libraries:
-
+LICENSE_TEXT = """Third-Party Open Source Libraries:
 - RapidOCR — Apache License 2.0 (Copyright RapidAI)
 - ONNX Runtime — MIT License (Copyright Microsoft Corporation)
 - OpenCV (opencv-python) — Apache License 2.0 (Copyright OpenCV Team)

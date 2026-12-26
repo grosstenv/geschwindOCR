@@ -2,14 +2,9 @@ import cv2
 import numpy as np
 
 
-def egim_duzelt(img):
-    """OpenCV ile hafif yamuk çekilmiş belgelerin eğimini otomatik düzeltir."""
-    gray = (
-        cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if len(img.shape) == 3 else img
-    )
-    thresh = cv2.threshold(
-        gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU
-    )[1]
+def deskew_image(img):
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if len(img.shape) == 3 else img
+    thresh = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
     kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (25, 3))
     dilated = cv2.dilate(thresh, kernel, iterations=1)
 
@@ -18,127 +13,139 @@ def egim_duzelt(img):
         return img
 
     angle = cv2.minAreaRect(coords)[-1]
-    if angle < -45:
-        angle = -(90 + angle)
-    else:
-        angle = -angle
+    angle = -(90 + angle) if angle < -45 else -angle
 
     if 0.4 < abs(angle) < 15.0:
         h, w = img.shape[:2]
-        center = (w // 2, h // 2)
-        M = cv2.getRotationMatrix2D(center, angle, 1.0)
+        matrix = cv2.getRotationMatrix2D((w // 2, h // 2), angle, 1.0)
         bg_color = (255, 255, 255) if len(img.shape) == 3 else 255
         img = cv2.warpAffine(
-            img,
-            M,
-            (w, h),
-            flags=cv2.INTER_CUBIC,
-            borderMode=cv2.BORDER_CONSTANT,
-            borderValue=bg_color,
+            img, matrix, (w, h), flags=cv2.INTER_CUBIC,
+            borderMode=cv2.BORDER_CONSTANT, borderValue=bg_color
         )
     return img
 
 
-def kutulari_tabloya_donustur(dosya_adi, boxes, txts, scores):
-    """2D koordinat analizi ile metinleri gerçek satır ve yan yana sütunlara ayırır."""
-    ogeler = []
-    for box, text, score in zip(boxes, txts, scores):
-        x_min = float(np.min(box[:, 0]))
-        x_max = float(np.max(box[:, 0]))
-        y_min = float(np.min(box[:, 1]))
-        y_max = float(np.max(box[:, 1]))
-        y_center = (y_min + y_max) / 2.0
-        height = max(10.0, y_max - y_min)
-        ogeler.append({
-            "x_min": x_min,
-            "x_max": x_max,
-            "y_center": y_center,
-            "height": height,
-            "text": text.strip(),
-            "score": float(score),
-        })
-
-    ogeler.sort(key=lambda item: item["y_center"])
-
-    satirlar = []
-    for oge in ogeler:
-        yerlesti = False
-        for satir in satirlar:
-            ort_y = sum(x["y_center"] for x in satir) / len(satir)
-            ort_h = sum(x["height"] for x in satir) / len(satir)
-            tolerans = max(16.0, ort_h * 0.65)
-            if abs(oge["y_center"] - ort_y) <= tolerans:
-                satir.append(oge)
-                yerlesti = True
-                break
-        if not yerlesti:
-            satirlar.append([oge])
-
-    temiz_satirlar = []
-    for satir in satirlar:
-        satir.sort(key=lambda item: item["x_min"])
-        birlesik = []
-        for oge in satir:
-            if birlesik and (oge["x_min"] - birlesik[-1]["x_max"]) < 12:
-                birlesik[-1]["text"] += " " + oge["text"]
-                birlesik[-1]["x_max"] = oge["x_max"]
-            else:
-                birlesik.append(oge)
-        temiz_satirlar.append(birlesik)
-
-    tum_x = sorted([oge["x_min"] for satir in temiz_satirlar for oge in satir])
-    sutun_merkezleri = []
-    for x in tum_x:
-        if not sutun_merkezleri or abs(x - sutun_merkezleri[-1]) > 55:
-            sutun_merkezleri.append(x)
-        else:
-            sutun_merkezleri[-1] = (sutun_merkezleri[-1] + x) / 2.0
-
-    tablo_satirlari = []
-    for satir in temiz_satirlar:
-        satir_sozluk = {"File_Name": dosya_adi}
-        for i in range(len(sutun_merkezleri)):
-            satir_sozluk[f"Column_{i+1}"] = ""
-
-        for oge in satir:
-            en_yakin_idx = int(
-                np.argmin([abs(oge["x_min"] - sx) for sx in sutun_merkezleri])
-            )
-            anahtar = f"Column_{en_yakin_idx+1}"
-            if satir_sozluk[anahtar]:
-                satir_sozluk[anahtar] += " | " + oge["text"]
-            else:
-                satir_sozluk[anahtar] = oge["text"]
-        tablo_satirlari.append(satir_sozluk)
-    return tablo_satirlari
-
-
-def goruntu_on_isleme(dosya_yolu, belge_idx, perf_idx, deskew_aktif):
-    img_array = np.fromfile(dosya_yolu, np.uint8)
+def preprocess_image(file_path, template_idx, perf_idx, deskew_enabled):
+    img_array = np.fromfile(file_path, np.uint8)
     img = cv2.imdecode(img_array, cv2.IMREAD_COLOR)
     if img is None:
         return None
 
-    max_boyut = [1024, 1600, 2400][perf_idx]
+    max_dim = [1024, 1600, 2400][perf_idx]
     h, w = img.shape[:2]
-    if max(h, w) > max_boyut:
-        oran = max_boyut / float(max(h, w))
-        img = cv2.resize(
-            img, (int(w * oran), int(h * oran)), interpolation=cv2.INTER_AREA
-        )
+    if max(h, w) > max_dim:
+        scale = max_dim / float(max(h, w))
+        img = cv2.resize(img, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
 
-    img = cv2.copyMakeBorder(
-        img, 25, 25, 25, 25, cv2.BORDER_CONSTANT, value=(255, 255, 255)
-    )
+    img = cv2.copyMakeBorder(img, 25, 25, 25, 25, cv2.BORDER_CONSTANT, value=(255, 255, 255))
 
-    if deskew_aktif:
-        img = egim_duzelt(img)
+    if deskew_enabled and template_idx != 4:
+        img = deskew_image(img)
 
-    if belge_idx == 2:
-        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-        clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    if template_idx == 2:
+        denoised = cv2.bilateralFilter(img, 5, 50, 50)
+        gray = cv2.cvtColor(denoised, cv2.COLOR_BGR2GRAY)
+        clahe = cv2.createCLAHE(clipLimit=2.5, tileGridSize=(8, 8))
         img = clahe.apply(gray)
-    elif belge_idx == 3:
+    elif template_idx == 3:
+        uh, uw = img.shape[:2]
+        if max(uh, uw) < 2200:
+            img = cv2.resize(img, (uw * 2, uh * 2), interpolation=cv2.INTER_CUBIC)
         kernel = np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]])
         img = cv2.filter2D(img, -1, kernel)
+
     return img
+
+
+def _cluster_lines(boxes, txts, scores):
+    items = []
+    for box, text, score in zip(boxes, txts, scores):
+        x_min, x_max = float(np.min(box[:, 0])), float(np.max(box[:, 0]))
+        y_min, y_max = float(np.min(box[:, 1])), float(np.max(box[:, 1]))
+        items.append({
+            "x_min": x_min,
+            "x_max": x_max,
+            "y_center": (y_min + y_max) / 2.0,
+            "height": max(10.0, y_max - y_min),
+            "text": text.strip(),
+            "score": float(score),
+        })
+
+    items.sort(key=lambda item: item["y_center"])
+    lines = []
+    for item in items:
+        placed = False
+        for line in lines:
+            avg_y = sum(x["y_center"] for x in line) / len(line)
+            avg_h = sum(x["height"] for x in line) / len(line)
+            if abs(item["y_center"] - avg_y) <= max(14.0, avg_h * 0.65):
+                line.append(item)
+                placed = True
+                break
+        if not placed:
+            lines.append([item])
+
+    merged_lines = []
+    for line in lines:
+        line.sort(key=lambda item: item["x_min"])
+        merged = []
+        for item in line:
+            if merged and (item["x_min"] - merged[-1]["x_max"]) < 14:
+                merged[-1]["text"] += " " + item["text"]
+                merged[-1]["x_max"] = item["x_max"]
+            else:
+                merged.append(item)
+        merged_lines.append(merged)
+    return merged_lines
+
+
+def boxes_to_table(file_name, boxes, txts, scores, template_idx=0):
+    merged_lines = _cluster_lines(boxes, txts, scores)
+
+    if template_idx in (1, 4):
+        return [
+            {
+                "File_Name": file_name,
+                "Line_No": line_no,
+                "Extracted_Text": " ".join(item["text"] for item in line),
+                "Confidence": round(sum(item["score"] for item in line) / len(line), 4),
+            }
+            for line_no, line in enumerate(merged_lines, start=1)
+        ]
+
+    if template_idx == 2:
+        rows = []
+        for line in merged_lines:
+            if len(line) == 1:
+                rows.append({"File_Name": file_name, "Description": line[0]["text"], "Details": "", "Amount": ""})
+            elif len(line) == 2:
+                rows.append({"File_Name": file_name, "Description": line[0]["text"], "Details": "", "Amount": line[1]["text"]})
+            else:
+                rows.append({
+                    "File_Name": file_name,
+                    "Description": line[0]["text"],
+                    "Details": " | ".join(x["text"] for x in line[1:-1]),
+                    "Amount": line[-1]["text"],
+                })
+        return rows
+
+    all_x = sorted([item["x_min"] for line in merged_lines for item in line])
+    col_centers = []
+    for x in all_x:
+        if not col_centers or abs(x - col_centers[-1]) > 55:
+            col_centers.append(x)
+        else:
+            col_centers[-1] = (col_centers[-1] + x) / 2.0
+
+    table_rows = []
+    for line in merged_lines:
+        row_dict = {"File_Name": file_name}
+        for i in range(len(col_centers)):
+            row_dict[f"Column_{i+1}"] = ""
+        for item in line:
+            nearest_idx = int(np.argmin([abs(item["x_min"] - cx) for cx in col_centers]))
+            key = f"Column_{nearest_idx+1}"
+            row_dict[key] = (row_dict[key] + " | " + item["text"]) if row_dict[key] else item["text"]
+        table_rows.append(row_dict)
+    return table_rows

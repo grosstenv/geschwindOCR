@@ -6,155 +6,154 @@ from tkinter import filedialog, messagebox, ttk
 import pandas as pd
 from rapidocr import RapidOCR
 
-from excel_exporter import excele_aktar
-from ocr_engine import goruntu_on_isleme, kutulari_tabloya_donustur
-from translations import CEVIRILER, LISANS_METNI
+from excel_exporter import export_to_excel
+from ocr_engine import boxes_to_table, preprocess_image
+from translations import LICENSE_TEXT, TRANSLATIONS
 
 
-class GeschwindOCRUygulamasi:
+class GeschwindOCRApp:
     def __init__(self, root):
         self.root = root
-        raw_lang = (locale.getlocale()[0] or os.environ.get("LANG") or os.environ.get("LC_ALL") or "EN")[:2].upper()
-        self.dil = raw_lang if raw_lang in CEVIRILER else "EN"
-        self.dil_var = tk.StringVar(value=self.dil)
-        self.motor_hazir = False
+        raw_lang = (
+            locale.getlocale()[0]
+            or os.environ.get("LANG")
+            or os.environ.get("LC_ALL")
+            or "EN"
+        )[:2].upper()
+        self.lang = raw_lang if raw_lang in TRANSLATIONS else "EN"
+        self.lang_var = tk.StringVar(value=self.lang)
+        self.engine_ready = False
         self.ocr_engine = None
-        self.secili_dosyalar = []
-        self.islem_devam_ediyor = False
-        self.aktif_df = None
+        self.selected_files = []
+        self.is_processing = False
+        self.active_df = None
         self.edit_entry = None
         self.root.geometry("1040x700")
         self.root.minsize(860, 580)
-        self.arayuz_olustur()
-        self.dili_uygula()
-        threading.Thread(target=self.motoru_baslat, daemon=True).start()
+        self.build_ui()
+        self.apply_language()
+        threading.Thread(target=self.init_ocr_engine, daemon=True).start()
 
-    def t(self, anahtar):
-        return CEVIRILER[self.dil][anahtar]
+    def t(self, key):
+        return TRANSLATIONS[self.lang][key]
 
-    def arayuz_olustur(self):
-        # Üst Çubuk
-        ust_frame = ttk.Frame(self.root, padding=(10, 8))
-        ust_frame.pack(fill=tk.X)
-        self.durum_etiketi = ttk.Label(
-            ust_frame, foreground="#d9534f", font=("Segoe UI", 10, "bold")
+    def build_ui(self):
+        top_frame = ttk.Frame(self.root, padding=(10, 8))
+        top_frame.pack(fill=tk.X)
+        self.status_label = ttk.Label(
+            top_frame, foreground="#d9534f", font=("Segoe UI", 10, "bold")
         )
-        self.durum_etiketi.pack(side=tk.LEFT)
+        self.status_label.pack(side=tk.LEFT)
 
-        dil_frame = ttk.Frame(ust_frame)
-        dil_frame.pack(side=tk.RIGHT)
-        ttk.Label(dil_frame, text="🌐").pack(side=tk.LEFT, padx=(0, 4))
-        self.combo_dil = ttk.Combobox(
-            dil_frame,
-            textvariable=self.dil_var,
-            values=list(CEVIRILER.keys()),
+        lang_frame = ttk.Frame(top_frame)
+        lang_frame.pack(side=tk.RIGHT)
+        ttk.Label(lang_frame, text="🌐").pack(side=tk.LEFT, padx=(0, 4))
+        self.combo_lang = ttk.Combobox(
+            lang_frame,
+            textvariable=self.lang_var,
+            values=list(TRANSLATIONS.keys()),
             state="readonly",
             width=5,
         )
-        self.combo_dil.pack(side=tk.LEFT)
-        self.combo_dil.bind("<<ComboboxSelected>>", self.dil_degisti)
+        self.combo_lang.pack(side=tk.LEFT)
+        self.combo_lang.bind("<<ComboboxSelected>>", self.on_language_changed)
 
-        # Ayarlar Paneli
-        self.ayar_frame = ttk.LabelFrame(self.root, padding=8)
-        self.ayar_frame.pack(fill=tk.X, padx=10, pady=4)
-        self.lbl_doc_type = ttk.Label(self.ayar_frame)
+        self.settings_frame = ttk.LabelFrame(self.root, padding=8)
+        self.settings_frame.pack(fill=tk.X, padx=10, pady=4)
+        self.lbl_doc_type = ttk.Label(self.settings_frame)
         self.lbl_doc_type.grid(row=0, column=0, sticky=tk.W, padx=5, pady=4)
-        self.belge_turu_idx = 0
-        self.combo_belge = ttk.Combobox(
-            self.ayar_frame, state="readonly", width=36
+        self.template_idx = 0
+        self.combo_template = ttk.Combobox(
+            self.settings_frame, state="readonly", width=40
         )
-        self.combo_belge.grid(row=0, column=1, sticky=tk.W, padx=5, pady=4)
-        self.combo_belge.bind(
+        self.combo_template.grid(row=0, column=1, sticky=tk.W, padx=5, pady=4)
+        self.combo_template.bind(
             "<<ComboboxSelected>>",
             lambda e: setattr(
-                self, "belge_turu_idx", self.combo_belge.current()
+                self, "template_idx", self.combo_template.current()
             ),
         )
 
-        self.lbl_perf_mode = ttk.Label(self.ayar_frame)
+        self.lbl_perf_mode = ttk.Label(self.settings_frame)
         self.lbl_perf_mode.grid(row=0, column=2, sticky=tk.W, padx=12, pady=4)
-        self.perf_modu_idx = 1
+        self.perf_idx = 1
         self.combo_perf = ttk.Combobox(
-            self.ayar_frame, state="readonly", width=30
+            self.settings_frame, state="readonly", width=30
         )
         self.combo_perf.grid(row=0, column=3, sticky=tk.W, padx=5, pady=4)
         self.combo_perf.bind(
             "<<ComboboxSelected>>",
-            lambda e: setattr(self, "perf_modu_idx", self.combo_perf.current()),
+            lambda e: setattr(self, "perf_idx", self.combo_perf.current()),
         )
 
         self.deskew_var = tk.BooleanVar(value=True)
         self.chk_deskew = ttk.Checkbutton(
-            self.ayar_frame, variable=self.deskew_var
+            self.settings_frame, variable=self.deskew_var
         )
         self.chk_deskew.grid(row=0, column=4, sticky=tk.W, padx=12, pady=4)
 
-        # Aksiyon Butonları
         btn_frame = ttk.Frame(self.root, padding=(10, 6))
         btn_frame.pack(fill=tk.X)
-        self.btn_dosya = ttk.Button(
-            btn_frame, command=self.dosya_sec, state=tk.DISABLED
+        self.btn_files = ttk.Button(
+            btn_frame, command=self.select_files, state=tk.DISABLED
         )
-        self.btn_dosya.pack(side=tk.LEFT, padx=3)
-        self.btn_klasor = ttk.Button(
-            btn_frame, command=self.klasor_sec, state=tk.DISABLED
+        self.btn_files.pack(side=tk.LEFT, padx=3)
+        self.btn_folder = ttk.Button(
+            btn_frame, command=self.select_folder, state=tk.DISABLED
         )
-        self.btn_klasor.pack(side=tk.LEFT, padx=3)
-        self.btn_temizle = ttk.Button(btn_frame, command=self.listeyi_temizle)
-        self.btn_temizle.pack(side=tk.LEFT, padx=3)
-        self.btn_hakkinda = ttk.Button(
-            btn_frame, command=self.hakkinda_penceresi
+        self.btn_folder.pack(side=tk.LEFT, padx=3)
+        self.btn_clear = ttk.Button(btn_frame, command=self.clear_list)
+        self.btn_clear.pack(side=tk.LEFT, padx=3)
+        self.btn_about = ttk.Button(
+            btn_frame, command=self.show_about_dialog
         )
-        self.btn_hakkinda.pack(side=tk.LEFT, padx=3)
+        self.btn_about.pack(side=tk.LEFT, padx=3)
         self.btn_export = ttk.Button(
-            btn_frame, command=self.excele_kaydet, state=tk.DISABLED
+            btn_frame, command=self.save_excel, state=tk.DISABLED
         )
         self.btn_export.pack(side=tk.RIGHT, padx=3)
-        self.btn_baslat = ttk.Button(
-            btn_frame, command=self.islemi_baslat, state=tk.DISABLED
+        self.btn_start = ttk.Button(
+            btn_frame, command=self.start_processing, state=tk.DISABLED
         )
-        self.btn_baslat.pack(side=tk.RIGHT, padx=3)
+        self.btn_start.pack(side=tk.RIGHT, padx=3)
 
-        # Ana İçerik Alanı
-        orta_paned = ttk.PanedWindow(self.root, orient=tk.HORIZONTAL)
-        orta_paned.pack(fill=tk.BOTH, expand=True, padx=10, pady=4)
+        main_paned = ttk.PanedWindow(self.root, orient=tk.HORIZONTAL)
+        main_paned.pack(fill=tk.BOTH, expand=True, padx=10, pady=4)
 
-        # Sol Panel
-        sol_panel = ttk.Frame(orta_paned)
-        orta_paned.add(sol_panel, weight=1)
-        self.sol_liste_frame = ttk.LabelFrame(sol_panel, padding=4)
-        self.sol_liste_frame.pack(fill=tk.BOTH, expand=True, pady=(0, 4))
-        self.listbox_dosyalar = tk.Listbox(
-            self.sol_liste_frame, selectmode=tk.EXTENDED, height=8
+        left_panel = ttk.Frame(main_paned)
+        main_paned.add(left_panel, weight=1)
+        self.file_list_frame = ttk.LabelFrame(left_panel, padding=4)
+        self.file_list_frame.pack(fill=tk.BOTH, expand=True, pady=(0, 4))
+        self.listbox_files = tk.Listbox(
+            self.file_list_frame, selectmode=tk.EXTENDED, height=8
         )
-        self.listbox_dosyalar.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        sb_sol = ttk.Scrollbar(
-            self.sol_liste_frame,
+        self.listbox_files.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        sb_left = ttk.Scrollbar(
+            self.file_list_frame,
             orient=tk.VERTICAL,
-            command=self.listbox_dosyalar.yview,
+            command=self.listbox_files.yview,
         )
-        sb_sol.pack(side=tk.RIGHT, fill=tk.Y)
-        self.listbox_dosyalar.config(yscrollcommand=sb_sol.set)
+        sb_left.pack(side=tk.RIGHT, fill=tk.Y)
+        self.listbox_files.config(yscrollcommand=sb_left.set)
 
-        self.sag_log_frame = ttk.LabelFrame(sol_panel, padding=4)
-        self.sag_log_frame.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
+        self.log_frame = ttk.LabelFrame(left_panel, padding=4)
+        self.log_frame.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
         self.txt_log = tk.Text(
-            self.sag_log_frame,
+            self.log_frame,
             wrap=tk.WORD,
             state=tk.DISABLED,
             font=("Consolas", 9),
             height=8,
         )
         self.txt_log.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        sb_sag = ttk.Scrollbar(
-            self.sag_log_frame, orient=tk.VERTICAL, command=self.txt_log.yview
+        sb_log = ttk.Scrollbar(
+            self.log_frame, orient=tk.VERTICAL, command=self.txt_log.yview
         )
-        sb_sag.pack(side=tk.RIGHT, fill=tk.Y)
-        self.txt_log.config(yscrollcommand=sb_sag.set)
+        sb_log.pack(side=tk.RIGHT, fill=tk.Y)
+        self.txt_log.config(yscrollcommand=sb_log.set)
 
-        # Sağ Panel: Canlı Düzenlenebilir Tablo (Treeview)
-        self.preview_frame = ttk.LabelFrame(orta_paned, padding=5)
-        orta_paned.add(self.preview_frame, weight=3)
+        self.preview_frame = ttk.LabelFrame(main_paned, padding=5)
+        main_paned.add(self.preview_frame, weight=3)
         tree_container = ttk.Frame(self.preview_frame)
         tree_container.pack(fill=tk.BOTH, expand=True)
         self.tree = ttk.Treeview(tree_container, show="headings")
@@ -170,86 +169,85 @@ class GeschwindOCRUygulamasi:
         hsb.grid(row=1, column=0, sticky="ew")
         tree_container.grid_rowconfigure(0, weight=1)
         tree_container.grid_columnconfigure(0, weight=1)
-        self.tree.bind("<Double-1>", self.hucre_duzenle)
-        self.tree.bind("<Delete>", self.secili_satirlari_sil)
-        self.tree.bind("<Button-3>", self.sutun_sag_tik_menu)
+        self.tree.bind("<Double-1>", self.edit_cell)
+        self.tree.bind("<Delete>", self.delete_selected_rows)
+        self.tree.bind("<Button-3>", self.show_column_context_menu)
 
-        # Alt İlerleme Çubuğu
-        alt_frame = ttk.Frame(self.root, padding=(10, 6))
-        alt_frame.pack(fill=tk.X)
-        self.progress = ttk.Progressbar(alt_frame, mode="determinate")
+        bottom_frame = ttk.Frame(self.root, padding=(10, 6))
+        bottom_frame.pack(fill=tk.X)
+        self.progress = ttk.Progressbar(bottom_frame, mode="determinate")
         self.progress.pack(fill=tk.X)
 
-    def dil_degisti(self, event=None):
-        self.dil = self.dil_var.get()
-        self.dili_uygula()
+    def on_language_changed(self, event=None):
+        self.lang = self.lang_var.get()
+        self.apply_language()
 
-    def dili_uygula(self):
+    def apply_language(self):
         self.root.title(self.t("title"))
-        self.durum_etiketi.config(
-            text=self.t("ready") if self.motor_hazir else self.t("loading")
+        self.status_label.config(
+            text=self.t("ready") if self.engine_ready else self.t("loading")
         )
-        self.ayar_frame.config(text=self.t("settings"))
+        self.settings_frame.config(text=self.t("settings"))
         self.lbl_doc_type.config(text=self.t("doc_type"))
         self.lbl_perf_mode.config(text=self.t("perf_mode"))
         self.chk_deskew.config(text=self.t("deskew_chk"))
-        self.combo_belge.config(values=self.t("doc_options"))
-        self.combo_belge.current(self.belge_turu_idx)
+        self.combo_template.config(values=self.t("doc_options"))
+        self.combo_template.current(self.template_idx)
         self.combo_perf.config(values=self.t("perf_options"))
-        self.combo_perf.current(self.perf_modu_idx)
-        self.btn_dosya.config(text=self.t("btn_files"))
-        self.btn_klasor.config(text=self.t("btn_folder"))
-        self.btn_temizle.config(text=self.t("btn_clear"))
-        self.btn_hakkinda.config(text=self.t("btn_about"))
-        self.btn_baslat.config(text=self.t("btn_start"))
+        self.combo_perf.current(self.perf_idx)
+        self.btn_files.config(text=self.t("btn_files"))
+        self.btn_folder.config(text=self.t("btn_folder"))
+        self.btn_clear.config(text=self.t("btn_clear"))
+        self.btn_about.config(text=self.t("btn_about"))
+        self.btn_start.config(text=self.t("btn_start"))
         self.btn_export.config(text=self.t("btn_export"))
-        self.sol_liste_frame.config(text=self.t("list_title"))
-        self.sag_log_frame.config(text=self.t("log_title"))
+        self.file_list_frame.config(text=self.t("list_title"))
+        self.log_frame.config(text=self.t("log_title"))
         self.preview_frame.config(text=self.t("preview_title"))
 
-    def hakkinda_penceresi(self):
-        pencere = tk.Toplevel(self.root)
-        pencere.title(self.t("about_title"))
-        pencere.geometry("540x360")
-        pencere.resizable(False, False)
+    def show_about_dialog(self):
+        dialog = tk.Toplevel(self.root)
+        dialog.title(self.t("about_title"))
+        dialog.geometry("540x360")
+        dialog.resizable(False, False)
         ttk.Label(
-            pencere,
+            dialog,
             text=self.t("about_desc"),
             wraplength=500,
             justify=tk.LEFT,
             font=("Segoe UI", 10, "bold"),
             padding=12,
         ).pack(fill=tk.X)
-        txt = tk.Text(pencere, wrap=tk.WORD, font=("Consolas", 9), height=12)
+        txt = tk.Text(dialog, wrap=tk.WORD, font=("Consolas", 9), height=12)
         txt.pack(fill=tk.BOTH, expand=True, padx=12, pady=(0, 12))
-        txt.insert(tk.END, LISANS_METNI)
+        txt.insert(tk.END, LICENSE_TEXT)
         txt.config(state=tk.DISABLED)
 
-    def log_yaz(self, mesaj):
+    def append_log(self, message):
         self.txt_log.config(state=tk.NORMAL)
-        self.txt_log.insert(tk.END, mesaj + "\n")
+        self.txt_log.insert(tk.END, message + "\n")
         self.txt_log.see(tk.END)
         self.txt_log.config(state=tk.DISABLED)
 
-    def motoru_baslat(self):
+    def init_ocr_engine(self):
         try:
             self.ocr_engine = RapidOCR()
-            self.root.after(0, self.motor_hazir_ui)
+            self.root.after(0, self.on_engine_ready)
         except Exception as e:
             self.root.after(
                 0, lambda: messagebox.showerror("Error", f"OCR Init Error: {e}")
             )
 
-    def motor_hazir_ui(self):
-        self.motor_hazir = True
-        self.durum_etiketi.config(text=self.t("ready"), foreground="#28a745")
-        self.btn_dosya.config(state=tk.NORMAL)
-        self.btn_klasor.config(state=tk.NORMAL)
-        self.btn_baslat.config(state=tk.NORMAL)
-        self.log_yaz("[OK] ONNX OCR Engine Ready.")
+    def on_engine_ready(self):
+        self.engine_ready = True
+        self.status_label.config(text=self.t("ready"), foreground="#28a745")
+        self.btn_files.config(state=tk.NORMAL)
+        self.btn_folder.config(state=tk.NORMAL)
+        self.btn_start.config(state=tk.NORMAL)
+        self.append_log("[OK] ONNX OCR Engine Ready.")
 
-    def dosya_sec(self):
-        dosyalar = filedialog.askopenfilenames(
+    def select_files(self):
+        files = filedialog.askopenfilenames(
             filetypes=[
                 (
                     "Image Files",
@@ -257,194 +255,166 @@ class GeschwindOCRUygulamasi:
                 )
             ]
         )
-        if dosyalar:
-            for d in dosyalar:
-                if d not in self.secili_dosyalar:
-                    self.secili_dosyalar.append(d)
-                    self.listbox_dosyalar.insert(tk.END, os.path.basename(d))
-            self.log_yaz(
-                f"[+] +{len(dosyalar)} | Total: {len(self.secili_dosyalar)}"
+        if files:
+            for file_path in files:
+                if file_path not in self.selected_files:
+                    self.selected_files.append(file_path)
+                    self.listbox_files.insert(tk.END, os.path.basename(file_path))
+            self.append_log(
+                f"[+] +{len(files)} | Total: {len(self.selected_files)}"
             )
 
-    def klasor_sec(self):
-        klasor = filedialog.askdirectory()
-        if klasor:
-            uzantilar = (".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff")
-            eklenen = 0
-            for dosya_adi in sorted(os.listdir(klasor)):
-                if dosya_adi.lower().endswith(uzantilar):
-                    tam_yol = os.path.join(klasor, dosya_adi)
-                    if tam_yol not in self.secili_dosyalar:
-                        self.secili_dosyalar.append(tam_yol)
-                        self.listbox_dosyalar.insert(tk.END, dosya_adi)
-                        eklenen += 1
-            self.log_yaz(f"[+] +{eklenen} | Total: {len(self.secili_dosyalar)}")
+    def select_folder(self):
+        folder = filedialog.askdirectory()
+        if folder:
+            extensions = (".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff")
+            added = 0
+            for file_name in sorted(os.listdir(folder)):
+                if file_name.lower().endswith(extensions):
+                    full_path = os.path.join(folder, file_name)
+                    if full_path not in self.selected_files:
+                        self.selected_files.append(full_path)
+                        self.listbox_files.insert(tk.END, file_name)
+                        added += 1
+            self.append_log(f"[+] +{added} | Total: {len(self.selected_files)}")
 
-    def listeyi_temizle(self):
-        if self.islem_devam_ediyor:
+    def clear_list(self):
+        if self.is_processing:
             return
-        self.secili_dosyalar.clear()
-        self.listbox_dosyalar.delete(0, tk.END)
+        self.selected_files.clear()
+        self.listbox_files.delete(0, tk.END)
         self.tree.delete(*self.tree.get_children())
-        self.aktif_df = None
+        self.active_df = None
         self.btn_export.config(state=tk.DISABLED)
         self.progress["value"] = 0
 
-    def islemi_baslat(self):
-        if not self.secili_dosyalar:
+    def start_processing(self):
+        if not self.selected_files:
             messagebox.showwarning("!", self.t("warn_no_file"))
             return
-        if self.islem_devam_ediyor:
+        if self.is_processing:
             return
-        self.islem_devam_ediyor = True
-        self.btn_baslat.config(state=tk.DISABLED)
+        self.is_processing = True
+        self.btn_start.config(state=tk.DISABLED)
         self.btn_export.config(state=tk.DISABLED)
-        self.btn_dosya.config(state=tk.DISABLED)
-        self.btn_klasor.config(state=tk.DISABLED)
-        self.progress["maximum"] = len(self.secili_dosyalar)
+        self.btn_files.config(state=tk.DISABLED)
+        self.btn_folder.config(state=tk.DISABLED)
+        self.progress["maximum"] = len(self.selected_files)
         self.progress["value"] = 0
-        threading.Thread(target=self.ocr_islem_dongusu, daemon=True).start()
+        threading.Thread(target=self.run_ocr_loop, daemon=True).start()
 
-    def ocr_islem_dongusu(self):
-        tum_veriler = []
-        belge_idx = self.belge_turu_idx
-        perf_idx = self.perf_modu_idx
-        deskew_aktif = self.deskew_var.get()
-        tablo_modu = belge_idx in (0, 2)
-        use_cls = belge_idx in (1, 2)
-
-        for idx, yol in enumerate(self.secili_dosyalar, start=1):
-            dosya_adi = os.path.basename(yol)
+    def run_ocr_loop(self):
+        all_rows = []
+        tpl_idx = self.template_idx
+        perf_idx = self.perf_idx
+        deskew_enabled = self.deskew_var.get()
+        use_cls = tpl_idx in (1, 2)
+        for idx, file_path in enumerate(self.selected_files, start=1):
+            file_name = os.path.basename(file_path)
             self.root.after(
                 0,
-                lambda d=dosya_adi, i=idx: self.log_yaz(
-                    f"[{i}/{len(self.secili_dosyalar)}] {d}"
+                lambda f=file_name, i=idx: self.append_log(
+                    f"[{i}/{len(self.selected_files)}] {f}"
                 ),
             )
             try:
-                islenmis_img = goruntu_on_isleme(
-                    yol, belge_idx, perf_idx, deskew_aktif
+                processed_img = preprocess_image(
+                    file_path, tpl_idx, perf_idx, deskew_enabled
                 )
-                if islenmis_img is None:
+                if processed_img is None:
                     continue
-                result = self.ocr_engine(islenmis_img, use_cls=use_cls)
+                result = self.ocr_engine(processed_img, use_cls=use_cls)
                 if result.boxes is not None and len(result.boxes) > 0:
-                    if tablo_modu:
-                        tablo_satirlari = kutulari_tabloya_donustur(
-                            dosya_adi, result.boxes, result.txts, result.scores
-                        )
-                        tum_veriler.extend(tablo_satirlari)
-                        self.root.after(
-                            0,
-                            lambda r=len(tablo_satirlari): self.log_yaz(
-                                f"  -> {r} table rows"
-                            ),
-                        )
-                    else:
-                        for box, text, score in zip(
-                            result.boxes, result.txts, result.scores
-                        ):
-                            x_min = int(min(pt[0] for pt in box))
-                            y_center = int(sum(pt[1] for pt in box) / len(box))
-                            satir_grubu = round(y_center / 18) * 18
-                            tum_veriler.append({
-                                "File_Name": dosya_adi,
-                                "Satir_Y": satir_grubu,
-                                "Column_X": x_min,
-                                "Okunan_Metin": text,
-                                "Guven_Skoru": round(float(score), 4),
-                            })
-                        self.root.after(
-                            0,
-                            lambda c=len(result.txts): self.log_yaz(
-                                f"  -> {c} blocks"
-                            ),
-                        )
+                    extracted_rows = boxes_to_table(
+                        file_name,
+                        result.boxes,
+                        result.txts,
+                        result.scores,
+                        template_idx=tpl_idx,
+                    )
+                    all_rows.extend(extracted_rows)
+                    self.root.after(
+                        0,
+                        lambda r=len(extracted_rows): self.append_log(
+                            f"  -> {r} rows"
+                        ),
+                    )
             except Exception as e:
                 self.root.after(
-                    0, lambda err=str(e): self.log_yaz(f"  -> ERR: {err}")
+                    0, lambda err=str(e): self.append_log(f"  -> ERR: {err}")
                 )
             self.root.after(0, lambda i=idx: self.progress.configure(value=i))
-
-        if tum_veriler:
-            df = pd.DataFrame(tum_veriler).fillna("")
-            if not tablo_modu:
-                df = df.sort_values(by=["File_Name", "Satir_Y", "Column_X"])
-            self.aktif_df = df
-            self.root.after(0, self.onizlemeyi_doldur)
+        if all_rows:
+            self.active_df = pd.DataFrame(all_rows).fillna("")
+            self.root.after(0, self.populate_preview)
         else:
             self.root.after(
                 0, lambda: messagebox.showwarning("!", self.t("no_text_msg"))
             )
-        self.root.after(0, self.islem_bitti_ui)
+        self.root.after(0, self.on_processing_finished)
 
-    def onizlemeyi_doldur(self):
+    def populate_preview(self):
         self.tree.delete(*self.tree.get_children())
-        if self.aktif_df is None or self.aktif_df.empty:
+        if self.active_df is None or self.active_df.empty:
             return
-        sutunlar = list(self.aktif_df.columns)
-        self.tree["columns"] = sutunlar
-        for col in sutunlar:
+        columns = list(self.active_df.columns)
+        self.tree["columns"] = columns
+        for col in columns:
             self.tree.heading(col, text=col)
-            genislik = 160 if col != "File_Name" else 140
-            self.tree.column(col, width=genislik, minwidth=80, anchor=tk.W)
-        for _, row in self.aktif_df.iterrows():
+            width = 240 if col in ("Extracted_Text", "Description") else 140
+            self.tree.column(col, width=width, minwidth=80, anchor=tk.W)
+        for _, row in self.active_df.iterrows():
             self.tree.insert("", tk.END, values=list(row))
         self.btn_export.config(state=tk.NORMAL)
-        self.log_yaz("[OK] Preview ready. Double-click cells to edit.")
+        self.append_log("[OK] Preview ready. Double-click cells to edit.")
 
-    def secili_satirlari_sil(self, event=None):
-        """Tabloda seçili olan satır(lar)ı Delete tuşuyla siler."""
+    def delete_selected_rows(self, event=None):
         if self.edit_entry:
             return
-        secili = self.tree.selection()
-        if not secili:
+        selected = self.tree.selection()
+        if not selected:
             return
-        for item in secili:
+        for item in selected:
             self.tree.delete(item)
         if not self.tree.get_children():
             self.btn_export.config(state=tk.DISABLED)
 
-    def sutun_sag_tik_menu(self, event):
-        """Sağ tıklanan sütunu silmek için açılır menü gösterir."""
+    def show_column_context_menu(self, event):
         col_id = self.tree.identify_column(event.x)
         if not col_id:
             return
         col_idx = int(col_id.replace("#", "")) - 1
-        sutunlar = list(self.tree["columns"])
-        if len(sutunlar) <= 1 or col_idx < 0 or col_idx >= len(sutunlar):
+        columns = list(self.tree["columns"])
+        if len(columns) <= 1 or col_idx < 0 or col_idx >= len(columns):
             return
-        hedef_sutun = sutunlar[col_idx]
+        target_col = columns[col_idx]
         menu = tk.Menu(self.root, tearoff=0)
         menu.add_command(
-            label=f"✕ {hedef_sutun}",
-            command=lambda: self.sutunu_sil(col_idx),
+            label=f"✕ {target_col}",
+            command=lambda: self.delete_column(col_idx),
         )
         menu.tk_popup(event.x_root, event.y_root)
 
-    def sutunu_sil(self, col_idx):
-        """Belirtilen indeksteki sütunu tablodan tamamen kaldırır."""
-        sutunlar = list(self.tree["columns"])
-        if len(sutunlar) <= 1:
+    def delete_column(self, col_idx):
+        columns = list(self.tree["columns"])
+        if len(columns) <= 1:
             return
-        kalan_sutunlar = [c for i, c in enumerate(sutunlar) if i != col_idx]
-        mevcut_satirlar = []
+        remaining_cols = [c for i, c in enumerate(columns) if i != col_idx]
+        current_rows = []
         for rid in self.tree.get_children():
             vals = list(self.tree.item(rid, "values"))
-            yeni_vals = [v for i, v in enumerate(vals) if i != col_idx]
-            mevcut_satirlar.append(yeni_vals)
-
+            new_vals = [v for i, v in enumerate(vals) if i != col_idx]
+            current_rows.append(new_vals)
         self.tree.delete(*self.tree.get_children())
-        self.tree["columns"] = kalan_sutunlar
-        for col in kalan_sutunlar:
+        self.tree["columns"] = remaining_cols
+        for col in remaining_cols:
             self.tree.heading(col, text=col)
-            genislik = 160 if col != "File_Name" else 140
-            self.tree.column(col, width=genislik, minwidth=80, anchor=tk.W)
-        for row_vals in mevcut_satirlar:
+            width = 240 if col in ("Extracted_Text", "Description") else 140
+            self.tree.column(col, width=width, minwidth=80, anchor=tk.W)
+        for row_vals in current_rows:
             self.tree.insert("", tk.END, values=row_vals)
 
-    def hucre_duzenle(self, event):
-        """Önizleme tablosunda çift tıklanan hücreyi yerinde düzenlemeye açar."""
+    def edit_cell(self, event):
         if self.edit_entry:
             self.edit_entry.destroy()
             self.edit_entry = None
@@ -460,59 +430,58 @@ class GeschwindOCRUygulamasi:
         if not bbox:
             return
         x, y, w, h = bbox
-        mevcut_deger = self.tree.item(row_id, "values")[col_idx]
+        current_val = self.tree.item(row_id, "values")[col_idx]
         self.edit_entry = ttk.Entry(self.tree)
         self.edit_entry.place(x=x, y=y, width=w, height=h)
-        self.edit_entry.insert(0, mevcut_deger)
+        self.edit_entry.insert(0, current_val)
         self.edit_entry.focus()
 
-        def kaydet(e=None):
+        def save_edit(e=None):
             if not self.edit_entry:
                 return
-            yeni_deger = self.edit_entry.get()
-            degerler = list(self.tree.item(row_id, "values"))
-            degerler[col_idx] = yeni_deger
-            self.tree.item(row_id, values=degerler)
+            new_val = self.edit_entry.get()
+            values = list(self.tree.item(row_id, "values"))
+            values[col_idx] = new_val
+            self.tree.item(row_id, values=values)
             self.edit_entry.destroy()
             self.edit_entry = None
 
-        def iptal(e=None):
+        def cancel_edit(e=None):
             if self.edit_entry:
                 self.edit_entry.destroy()
                 self.edit_entry = None
 
-        self.edit_entry.bind("<Return>", kaydet)
-        self.edit_entry.bind("<FocusOut>", kaydet)
-        self.edit_entry.bind("<Escape>", iptal)
+        self.edit_entry.bind("<Return>", save_edit)
+        self.edit_entry.bind("<FocusOut>", save_edit)
+        self.edit_entry.bind("<Escape>", cancel_edit)
 
-    def excele_kaydet(self):
-        """Önizleme tablosundaki güncel (düzenlenmiş) verileri Excel modülüne aktarır."""
-        satir_idler = self.tree.get_children()
-        if not satir_idler:
+    def save_excel(self):
+        row_ids = self.tree.get_children()
+        if not row_ids:
             messagebox.showwarning("!", self.t("warn_no_data"))
             return
-        kayit_yolu = filedialog.asksaveasfilename(
+        save_path = filedialog.asksaveasfilename(
             defaultextension=".xlsx",
             filetypes=[("Excel File", "*.xlsx")],
-            initialfile="Geschwind_OCR_Tablo.xlsx",
+            initialfile="Geschwind_OCR_Table.xlsx",
             title=self.t("save_title"),
         )
-        if not kayit_yolu:
+        if not save_path:
             return
         try:
-            sutunlar = list(self.tree["columns"])
-            veriler = [self.tree.item(rid, "values") for rid in satir_idler]
-            excele_aktar(kayit_yolu, sutunlar, veriler)
-            self.log_yaz(f"[SAVED] {kayit_yolu}")
+            columns = list(self.tree["columns"])
+            rows = [self.tree.item(rid, "values") for rid in row_ids]
+            export_to_excel(save_path, columns, rows)
+            self.append_log(f"[SAVED] {save_path}")
             messagebox.showinfo(self.t("done_title"), self.t("done_msg"))
         except Exception as e:
             messagebox.showerror("Error", str(e))
 
-    def islem_bitti_ui(self):
-        self.islem_devam_ediyor = False
-        self.btn_baslat.config(state=tk.NORMAL)
-        self.btn_dosya.config(state=tk.NORMAL)
-        self.btn_klasor.config(state=tk.NORMAL)
+    def on_processing_finished(self):
+        self.is_processing = False
+        self.btn_start.config(state=tk.NORMAL)
+        self.btn_files.config(state=tk.NORMAL)
+        self.btn_folder.config(state=tk.NORMAL)
 
 
 if __name__ == "__main__":
@@ -520,5 +489,5 @@ if __name__ == "__main__":
     style = ttk.Style()
     if "clam" in style.theme_names():
         style.theme_use("clam")
-    app = GeschwindOCRUygulamasi(root)
+    app = GeschwindOCRApp(root)
     root.mainloop()
