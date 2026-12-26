@@ -1,3 +1,10 @@
+import json
+import os
+import locale
+
+APP_VERSION = "v2.0"
+
+
 import os
 import threading
 import tkinter as tk
@@ -145,6 +152,31 @@ LISANS_METNI = """Kullanılan Açık Kaynak Kütüphaneler / Third-Party Librari
 - Pandas — BSD 3-Clause License (Copyright PyData Development Team)
 - NumPy — BSD 3-Clause License (Copyright NumPy Developers)
 - OpenPyXL — MIT License (Copyright Eric Gazoni, Charlie Clark)
+    def konfigurasyonu_yukle(self):
+        if os.path.exists(self.config_path):
+            with open(self.config_path, "r", encoding="utf-8") as f:
+                self.ayarlar = json.load(f)
+        else:
+            dil = locale.getlocale()[0] or "EN"
+            self.ayarlar = {
+                "dil": dil,
+                "belge_turu_idx": 0,
+                "perf_modu_idx": 1,
+                "deskew": True,
+            }
+            with open(self.config_path, "w", encoding="utf-8") as f:
+                json.dump(self.ayarlar, f, ensure_ascii=False, indent=4)
+        return self.ayarlar
+
+    def dil_degisti(self, event=None):
+        self.dil = self.dil_var.get()
+        self.dili_uygula()
+        self.ayarlar["dil"] = self.dil
+        self.konfigurasyonu_kaydet()
+
+    def konfigurasyonu_kaydet(self):
+        with open(self.config_path, "w", encoding="utf-8") as f:
+            json.dump(self.ayarlar, f, ensure_ascii=False, indent=4)
 - Python & Tkinter — PSF License (Python Software Foundation)
 """
 
@@ -240,6 +272,9 @@ def kutulari_tabloya_donustur(dosya_adi, boxes, txts, scores):
             sutun_merkezleri.append(x)
         else:
             sutun_merkezleri[-1] = (sutun_merkezleri[-1] + x) / 2.0
+        self.config_path = os.path.expanduser("~/.geschwind_ocr_config.json")
+        self.ayarlar = self.konfigurasyonu_yukle()
+        self.dil = self.ayarlar.get("dil", "EN")
 
     tablo_satirlari = []
     for satir in temiz_satirlar:
@@ -263,6 +298,8 @@ def kutulari_tabloya_donustur(dosya_adi, boxes, txts, scores):
 class GeschwindOCRUygulamasi:
     def __init__(self, root):
         self.root = root
+        self.combo_dil.config(values=["TR", "EN", "DE", "FR", "ES", "IT", "NL", "PL"])
+        self.combo_dil.current(self.ayarlar.get("dil", "EN"))
         self.dil = "EN"
         self.motor_hazir = False
         self.ocr_engine = None
@@ -381,6 +418,12 @@ class GeschwindOCRUygulamasi:
             orient=tk.VERTICAL,
             command=self.listbox_dosyalar.yview,
         )
+        self.tree.bind("<Delete>", self.satir_sil)
+
+    def satir_sil(self, event=None):
+        secili_satirlar = self.tree.selection()
+        for satir in secili_satirlar:
+            self.tree.delete(satir)
         sb_sol.pack(side=tk.RIGHT, fill=tk.Y)
         self.listbox_dosyalar.config(yscrollcommand=sb_sol.set)
 
@@ -668,6 +711,19 @@ class GeschwindOCRUygulamasi:
             self.tree.insert("", tk.END, values=list(row))
         self.btn_export.config(state=tk.NORMAL)
         self.log_yaz("[OK] Preview ready. Double-click cells to edit.")
+        for row_idx, row in enumerate(ws.iter_rows(min_row=2), start=2):
+            ws.row_dimensions[row_idx].height = 20
+            for cell in row:
+                cell.border = hucre_kenarligi
+                cell.alignment = Alignment(horizontal="left", vertical="center")
+                if row_idx % 2 == 0:
+                    cell.fill = zebra_fill
+                
+                # Sayısal format uygula
+                if isinstance(cell.value, (int, float)):
+                    cell.number_format = '0.00'
+                else:
+                    cell.number_format = '@'
 
     def hucre_duzenle(self, event):
         """Önizleme tablosunda çift tıklanan hücreyi yerinde düzenlemeye açar."""
