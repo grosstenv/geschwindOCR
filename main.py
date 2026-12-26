@@ -312,6 +312,8 @@ class GeschwindOCRUygulamasi:
         self.arayuz_olustur()
         self.dili_uygula()
         threading.Thread(target=self.motoru_baslat, daemon=True).start()
+        self.combo_dil.config(values=["TR", "EN", "DE", "FR", "ES", "IT", "NL", "PL"])
+        self.combo_dil.current(self.ayarlar.get("dil", "EN"))
 
     def t(self, anahtar):
         return CEVIRILER[self.dil][anahtar]
