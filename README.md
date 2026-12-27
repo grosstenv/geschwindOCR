@@ -1,4 +1,4 @@
-# ⚡ Geschwind OCR v1.2
+# ⚡ Geschwind OCR v1.3
 
 **Geschwind OCR** is a lightweight, fast, and 100% offline desktop OCR application that converts documents, receipts, invoices, and images into clean, editable Excel spreadsheets (`.xlsx`) in seconds.
 
