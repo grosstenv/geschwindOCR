@@ -2,7 +2,13 @@ import cv2
 import numpy as np
 
 
+TEMPLATE_COUNT = 5
+PERF_LEVELS = (1024, 1600, 2400)
+
+
 def deskew_image(img):
+    if img is None or img.size == 0:
+        return img
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if len(img.shape) == 3 else img
     thresh = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
     kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (25, 3))
@@ -27,12 +33,22 @@ def deskew_image(img):
 
 
 def preprocess_image(file_path, template_idx, perf_idx, deskew_enabled):
-    img_array = np.fromfile(file_path, np.uint8)
+    try:
+        img_array = np.fromfile(file_path, dtype=np.uint8)
+    except (OSError, TypeError, ValueError):
+        return None
+    if img_array.size == 0:
+        return None
     img = cv2.imdecode(img_array, cv2.IMREAD_COLOR)
     if img is None:
         return None
 
-    max_dim = [1024, 1600, 2400][perf_idx]
+    if template_idx not in range(TEMPLATE_COUNT):
+        template_idx = 0
+    if perf_idx not in range(len(PERF_LEVELS)):
+        perf_idx = 1
+
+    max_dim = PERF_LEVELS[perf_idx]
     h, w = img.shape[:2]
     if max(h, w) > max_dim:
         scale = max_dim / float(max(h, w))
@@ -61,6 +77,10 @@ def preprocess_image(file_path, template_idx, perf_idx, deskew_enabled):
 def _cluster_lines(boxes, txts, scores):
     items = []
     for box, text, score in zip(boxes, txts, scores):
+        text = str(text).strip() if text is not None else ""
+        if not text:
+            continue
+        box = np.asarray(box, dtype=float)
         x_min, x_max = float(np.min(box[:, 0])), float(np.max(box[:, 0]))
         y_min, y_max = float(np.min(box[:, 1])), float(np.max(box[:, 1]))
         items.append({
@@ -68,11 +88,17 @@ def _cluster_lines(boxes, txts, scores):
             "x_max": x_max,
             "y_center": (y_min + y_max) / 2.0,
             "height": max(10.0, y_max - y_min),
-            "text": text.strip(),
+            "text": text,
             "score": float(score),
+            "count": 1,
         })
 
-    items.sort(key=lambda item: item["y_center"])
+    if not items:
+        return []
+
+    merge_gap = max(12.0, float(np.median([item["height"] for item in items])) * 0.6)
+
+    items.sort(key=lambda item: (item["y_center"], item["x_min"]))
     lines = []
     for item in items:
         placed = False
@@ -91,9 +117,14 @@ def _cluster_lines(boxes, txts, scores):
         line.sort(key=lambda item: item["x_min"])
         merged = []
         for item in line:
-            if merged and (item["x_min"] - merged[-1]["x_max"]) < 14:
-                merged[-1]["text"] += " " + item["text"]
-                merged[-1]["x_max"] = item["x_max"]
+            if merged and (item["x_min"] - merged[-1]["x_max"]) < merge_gap:
+                previous = merged[-1]
+                previous["text"] += " " + item["text"]
+                previous["x_max"] = max(previous["x_max"], item["x_max"])
+                previous["score"] = (
+                    previous["score"] * previous["count"] + item["score"]
+                ) / (previous["count"] + 1)
+                previous["count"] += 1
             else:
                 merged.append(item)
         merged_lines.append(merged)
@@ -106,9 +137,14 @@ DEFAULT_COLS = {
     "desc": "Description", "det": "Details", "amt": "Amount",
 }
 
+
 def boxes_to_table(file_name, boxes, txts, scores, template_idx=0, col_names=None):
-    c = col_names or DEFAULT_COLS
+    c = dict(DEFAULT_COLS)
+    if col_names:
+        c.update(col_names)
     merged_lines = _cluster_lines(boxes, txts, scores)
+    if not merged_lines:
+        return []
 
     if template_idx in (1, 4):
         return [
@@ -137,17 +173,20 @@ def boxes_to_table(file_name, boxes, txts, scores, template_idx=0, col_names=Non
                 })
         return rows
 
-    all_x = sorted([item["x_min"] for line in merged_lines for item in line])
+    all_items = [item for line in merged_lines for item in line]
+    all_x = sorted(item["x_min"] for item in all_items)
+    median_height = float(np.median([item["height"] for item in all_items]))
+    col_tolerance = max(50.0, median_height * 1.5)
     col_centers = []
     for x in all_x:
-        if not col_centers or abs(x - col_centers[-1]) > 55:
+        if not col_centers or abs(x - col_centers[-1]) > col_tolerance:
             col_centers.append(x)
         else:
             col_centers[-1] = (col_centers[-1] + x) / 2.0
 
     table_rows = []
     for line in merged_lines:
-        row_dict = {"File_Name": file_name}
+        row_dict = {c["file"]: file_name}
         for i in range(len(col_centers)):
             row_dict[f"{c['col']}_{i+1}"] = ""
         for item in line:

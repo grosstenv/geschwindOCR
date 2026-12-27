@@ -11,16 +11,32 @@ from ocr_engine import boxes_to_table, preprocess_image
 from translations import LICENSE_TEXT, TRANSLATIONS
 
 
+IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff")
+
+
+def detect_system_language():
+    candidates = []
+    try:
+        locale_name = locale.getlocale()[0]
+        if locale_name:
+            candidates.append(locale_name)
+    except (ValueError, TypeError, IndexError):
+        pass
+    for env_name in ("LANG", "LC_ALL", "LC_MESSAGES", "LANGUAGE"):
+        env_value = os.environ.get(env_name)
+        if env_value:
+            candidates.append(env_value)
+    for candidate in candidates:
+        code = candidate.replace("-", "_").split(".")[0].split("_")[0].upper()
+        if code in TRANSLATIONS:
+            return code
+    return "EN"
+
+
 class GeschwindOCRApp:
     def __init__(self, root):
         self.root = root
-        raw_lang = (
-            locale.getlocale()[0]
-            or os.environ.get("LANG")
-            or os.environ.get("LC_ALL")
-            or "EN"
-        )[:2].upper()
-        self.lang = raw_lang if raw_lang in TRANSLATIONS else "EN"
+        self.lang = detect_system_language()
         self.lang_var = tk.StringVar(value=self.lang)
         self.engine_ready = False
         self.ocr_engine = None
@@ -28,6 +44,7 @@ class GeschwindOCRApp:
         self.is_processing = False
         self.active_df = None
         self.edit_entry = None
+        self._edit_commit = None
         self.root.geometry("1040x700")
         self.root.minsize(860, 580)
         self.build_ui()
@@ -185,7 +202,8 @@ class GeschwindOCRApp:
     def apply_language(self):
         self.root.title(self.t("title"))
         self.status_label.config(
-            text=self.t("ready") if self.engine_ready else self.t("loading")
+            text=self.t("ready") if self.engine_ready else self.t("loading"),
+            foreground="#28a745" if self.engine_ready else "#d9534f",
         )
         self.settings_frame.config(text=self.t("settings"))
         self.lbl_doc_type.config(text=self.t("doc_type"))
@@ -234,8 +252,9 @@ class GeschwindOCRApp:
             self.ocr_engine = RapidOCR()
             self.root.after(0, self.on_engine_ready)
         except Exception as e:
+            error_message = str(e)
             self.root.after(
-                0, lambda: messagebox.showerror("Error", f"OCR Init Error: {e}")
+                0, lambda msg=error_message: self.on_engine_error(msg)
             )
 
     def on_engine_ready(self):
@@ -245,6 +264,11 @@ class GeschwindOCRApp:
         self.btn_folder.config(state=tk.NORMAL)
         self.btn_start.config(state=tk.NORMAL)
         self.append_log("[OK] ONNX OCR Engine Ready.")
+
+    def on_engine_error(self, error_message):
+        self.status_label.config(text="OCR Engine Error", foreground="#d9534f")
+        self.append_log(f"[ERROR] OCR Init Error: {error_message}")
+        messagebox.showerror("Error", f"OCR Init Error: {error_message}")
 
     def select_files(self):
         files = filedialog.askopenfilenames(
@@ -256,26 +280,33 @@ class GeschwindOCRApp:
             ]
         )
         if files:
+            added = 0
             for file_path in files:
                 if file_path not in self.selected_files:
                     self.selected_files.append(file_path)
                     self.listbox_files.insert(tk.END, os.path.basename(file_path))
+                    added += 1
             self.append_log(
-                f"[+] +{len(files)} | Total: {len(self.selected_files)}"
+                f"[+] +{added} | Total: {len(self.selected_files)}"
             )
 
     def select_folder(self):
         folder = filedialog.askdirectory()
         if folder:
-            extensions = (".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff")
             added = 0
-            for file_name in sorted(os.listdir(folder)):
-                if file_name.lower().endswith(extensions):
-                    full_path = os.path.join(folder, file_name)
-                    if full_path not in self.selected_files:
-                        self.selected_files.append(full_path)
-                        self.listbox_files.insert(tk.END, file_name)
-                        added += 1
+            try:
+                file_names = sorted(os.listdir(folder), key=str.casefold)
+            except OSError as e:
+                messagebox.showerror("Error", str(e))
+                return
+            for file_name in file_names:
+                if not file_name.lower().endswith(IMAGE_EXTENSIONS):
+                    continue
+                full_path = os.path.join(folder, file_name)
+                if os.path.isfile(full_path) and full_path not in self.selected_files:
+                    self.selected_files.append(full_path)
+                    self.listbox_files.insert(tk.END, file_name)
+                    added += 1
             self.append_log(f"[+] +{added} | Total: {len(self.selected_files)}")
 
     def clear_list(self):
@@ -284,6 +315,7 @@ class GeschwindOCRApp:
         self.selected_files.clear()
         self.listbox_files.delete(0, tk.END)
         self.tree.delete(*self.tree.get_children())
+        self.tree["columns"] = ()
         self.active_df = None
         self.btn_export.config(state=tk.DISABLED)
         self.progress["value"] = 0
@@ -294,27 +326,39 @@ class GeschwindOCRApp:
             return
         if self.is_processing:
             return
+        if not self.engine_ready:
+            messagebox.showwarning("!", self.t("loading"))
+            return
+        if self._edit_commit:
+            self._edit_commit()
         self.is_processing = True
+        self.active_df = None
+        self.tree.delete(*self.tree.get_children())
+        self.tree["columns"] = ()
         self.btn_start.config(state=tk.DISABLED)
         self.btn_export.config(state=tk.DISABLED)
         self.btn_files.config(state=tk.DISABLED)
         self.btn_folder.config(state=tk.DISABLED)
-        self.progress["maximum"] = len(self.selected_files)
+        self.btn_clear.config(state=tk.DISABLED)
+        self.progress["maximum"] = max(1, len(self.selected_files))
         self.progress["value"] = 0
         threading.Thread(target=self.run_ocr_loop, daemon=True).start()
 
     def run_ocr_loop(self):
         all_rows = []
+        files = list(self.selected_files)
+        total_files = len(files)
         tpl_idx = self.template_idx
         perf_idx = self.perf_idx
         deskew_enabled = self.deskew_var.get()
         use_cls = tpl_idx in (1, 2)
-        for idx, file_path in enumerate(self.selected_files, start=1):
+        col_names = dict(self.t("cols"))
+        for idx, file_path in enumerate(files, start=1):
             file_name = os.path.basename(file_path)
             self.root.after(
                 0,
-                lambda f=file_name, i=idx: self.append_log(
-                    f"[{i}/{len(self.selected_files)}] {f}"
+                lambda f=file_name, i=idx, t=total_files: self.append_log(
+                    f"[{i}/{t}] {f}"
                 ),
             )
             try:
@@ -322,8 +366,16 @@ class GeschwindOCRApp:
                     file_path, tpl_idx, perf_idx, deskew_enabled
                 )
                 if processed_img is None:
+                    self.root.after(
+                        0,
+                        lambda f=file_name: self.append_log(
+                            f"  -> SKIPPED (unreadable image): {f}"
+                        ),
+                    )
+                    self.root.after(0, lambda i=idx: self.progress.configure(value=i))
                     continue
                 result = self.ocr_engine(processed_img, use_cls=use_cls)
+                extracted_rows = []
                 if result.boxes is not None and len(result.boxes) > 0:
                     extracted_rows = boxes_to_table(
                         file_name,
@@ -331,15 +383,13 @@ class GeschwindOCRApp:
                         result.txts,
                         result.scores,
                         template_idx=tpl_idx,
-                        col_names=self.t("cols"),
+                        col_names=col_names,
                     )
                     all_rows.extend(extracted_rows)
-                    self.root.after(
-                        0,
-                        lambda r=len(extracted_rows): self.append_log(
-                            f"  -> {r} rows"
-                        ),
-                    )
+                self.root.after(
+                    0,
+                    lambda r=len(extracted_rows): self.append_log(f"  -> {r} rows"),
+                )
             except Exception as e:
                 self.root.after(
                     0, lambda err=str(e): self.append_log(f"  -> ERR: {err}")
@@ -349,6 +399,8 @@ class GeschwindOCRApp:
             self.active_df = pd.DataFrame(all_rows).fillna("")
             self.root.after(0, self.populate_preview)
         else:
+            self.active_df = None
+            self.root.after(0, self.populate_preview)
             self.root.after(
                 0, lambda: messagebox.showwarning("!", self.t("no_text_msg"))
             )
@@ -357,12 +409,15 @@ class GeschwindOCRApp:
     def populate_preview(self):
         self.tree.delete(*self.tree.get_children())
         if self.active_df is None or self.active_df.empty:
+            self.tree["columns"] = ()
+            self.btn_export.config(state=tk.DISABLED)
             return
         columns = list(self.active_df.columns)
         self.tree["columns"] = columns
+        cols = self.t("cols")
+        wide_cols = {cols["text"], cols["desc"]}
         for col in columns:
             self.tree.heading(col, text=col)
-            wide_cols = {self.t("cols")["text"], self.t("cols")["desc"]}
             width = 240 if col in wide_cols else 140
             self.tree.column(col, width=width, minwidth=80, anchor=tk.W)
         for _, row in self.active_df.iterrows():
@@ -371,7 +426,7 @@ class GeschwindOCRApp:
         self.append_log("[OK] Preview ready. Double-click cells to edit.")
 
     def delete_selected_rows(self, event=None):
-        if self.edit_entry:
+        if self._edit_commit:
             return
         selected = self.tree.selection()
         if not selected:
@@ -379,6 +434,7 @@ class GeschwindOCRApp:
         for item in selected:
             self.tree.delete(item)
         if not self.tree.get_children():
+            self.active_df = None
             self.btn_export.config(state=tk.DISABLED)
 
     def show_column_context_menu(self, event):
@@ -409,18 +465,18 @@ class GeschwindOCRApp:
             current_rows.append(new_vals)
         self.tree.delete(*self.tree.get_children())
         self.tree["columns"] = remaining_cols
+        cols = self.t("cols")
+        wide_cols = {cols["text"], cols["desc"]}
         for col in remaining_cols:
             self.tree.heading(col, text=col)
-            wide_cols = {self.t("cols")["text"], self.t("cols")["desc"]}
             width = 240 if col in wide_cols else 140
             self.tree.column(col, width=width, minwidth=80, anchor=tk.W)
         for row_vals in current_rows:
             self.tree.insert("", tk.END, values=row_vals)
 
     def edit_cell(self, event):
-        if self.edit_entry:
-            self.edit_entry.destroy()
-            self.edit_entry = None
+        if self._edit_commit:
+            self._edit_commit()
         region = self.tree.identify("region", event.x, event.y)
         if region != "cell":
             return
@@ -437,6 +493,7 @@ class GeschwindOCRApp:
         self.edit_entry = ttk.Entry(self.tree)
         self.edit_entry.place(x=x, y=y, width=w, height=h)
         self.edit_entry.insert(0, current_val)
+        self.edit_entry.selection_range(0, tk.END)
         self.edit_entry.focus()
 
         def save_edit(e=None):
@@ -446,19 +503,26 @@ class GeschwindOCRApp:
             values = list(self.tree.item(row_id, "values"))
             values[col_idx] = new_val
             self.tree.item(row_id, values=values)
-            self.edit_entry.destroy()
+            entry = self.edit_entry
             self.edit_entry = None
+            self._edit_commit = None
+            entry.destroy()
 
         def cancel_edit(e=None):
             if self.edit_entry:
-                self.edit_entry.destroy()
+                entry = self.edit_entry
                 self.edit_entry = None
+                self._edit_commit = None
+                entry.destroy()
 
+        self._edit_commit = save_edit
         self.edit_entry.bind("<Return>", save_edit)
         self.edit_entry.bind("<FocusOut>", save_edit)
         self.edit_entry.bind("<Escape>", cancel_edit)
 
     def save_excel(self):
+        if self._edit_commit:
+            self._edit_commit()
         row_ids = self.tree.get_children()
         if not row_ids:
             messagebox.showwarning("!", self.t("warn_no_data"))
@@ -482,9 +546,14 @@ class GeschwindOCRApp:
 
     def on_processing_finished(self):
         self.is_processing = False
-        self.btn_start.config(state=tk.NORMAL)
-        self.btn_files.config(state=tk.NORMAL)
-        self.btn_folder.config(state=tk.NORMAL)
+        state = tk.NORMAL if self.engine_ready else tk.DISABLED
+        self.btn_start.config(state=state)
+        self.btn_files.config(state=state)
+        self.btn_folder.config(state=state)
+        self.btn_clear.config(state=tk.NORMAL)
+        export_state = tk.NORMAL if self.tree.get_children() else tk.DISABLED
+        self.btn_export.config(state=export_state)
+        self.append_log("[DONE] Processing finished.")
 
 
 if __name__ == "__main__":
